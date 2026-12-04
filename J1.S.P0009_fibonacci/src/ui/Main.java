@@ -1,65 +1,36 @@
-package ui;
+package main;
 
-import java.util.Scanner; // for reading user input from console
+import java.util.Scanner; // Thu vien ho tro nhap du lieu tu ban phim
 
-// Main class for displaying a user-specified number of Fibonacci elements
+
 public class Main {
 
-    // entry point of the application
+    // Diem bat dau thuc thi ung dung
     public static void main(String[] args) {
-        // get valid sequence length from user
-        int count = getInt("Enter number of Fibonacci sequence: ",
-                "Please enter number > 0", "Please enter integer number",
-                1, Integer.MAX_VALUE);
-
-        System.out.println("The " + count + " sequence fibonacci: "); // print sequence header
-
-        // loop to generate and display the first count Fibonacci numbers
-        for (int i = 0; i < count; i++) {
-            System.out.print(generateFibonacci(i)); // print current Fibonacci number
-
-            // print separator between numbers or period at the end
-            if (i < count - 1) {
-                System.out.print(", "); // comma separator for intermediate numbers
-            } else {
-                System.out.println("."); // period and newline after the last number
-            }
-        }
+        display(); // goi ham hien thi ket qua 
     }
 
-    // recursively calculates the Fibonacci number at the given index
-    public static int generateFibonacci(int number) {
-        switch (number) {
-            case 0:
-                return 0; // base case for F(0)
-            case 1:
-                return 1; // base case for F(1)
-            default:
-                // recursive step: F(n) = F(n - 1) + F(n - 2)
-                return generateFibonacci(number - 1) + generateFibonacci(number - 2);
+    // Phuong thuc de quy tim gia tri Fibonacci tai vi tri n
+    public static int getFibonacci(int n) {
+        // Truong hop co so de dung de quy
+        if (n < 2) {
+            return n;
         }
+
+        // Cong don hai phan tu dung lien truoc no
+        return getFibonacci(n - 1) + getFibonacci(n - 2);
     }
 
-    // prompts the user until a valid integer within [min, max] is entered
-    public static int getInt(String messageInfo, String messageErrorOutOfRange,
-            String messageErrorNumber, int min, int max) {
-        Scanner sc = new Scanner(System.in); // scanner for reading console input
+    // Phuong thuc xu ly nhap so luong va in ra day Fibonacci
+    public static void display() {
+        Scanner sc = new Scanner(System.in); // Tao doi tuong Scanner de doc input
+        System.out.print("Enter the amount of sequence: ");
+        int n = sc.nextInt(); // Nhan gia tri nguyen n tu nguoi dung
+        System.out.println("The " + n + " sequence fibonacci:");
 
-        // loop until valid input is received
-        do {
-            try {
-                System.out.print(messageInfo); // display input prompt
-                int number = Integer.parseInt(sc.nextLine()); // parse user input
-
-                // check if number is within the allowed range
-                if (number >= min && number <= max) {
-                    return number; // return valid integer
-                } else {
-                    System.out.println(messageErrorOutOfRange); // out-of-range error message
-                }
-            } catch (NumberFormatException e) {
-                System.out.println(messageErrorNumber); // invalid number format error message
-            }
-        } while (true);
+        // Duyet qua tung vi tri de tinh va xuat ra man hinh
+        for (int i = 0; i < n; i++) {
+            System.out.print(getFibonacci(i) + ", ");
+        }
     }
 }
