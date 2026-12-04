@@ -1,69 +1,69 @@
 package main;
 
-import java.util.Random; // for generating random numbers
-import java.util.Scanner; // for reading user input from console
+import java.util.Random; // dùng để tạo số ngẫu nhiên
+import java.util.Scanner; // dùng để đọc dữ liệu nhập từ người dùng qua console
 
-// Main class to generate, display, and sort an array using Bubble Sort
+// Lớp chính thực hiện tạo, hiển thị và sắp xếp mảng bằng thuật toán Bubble Sort
 public class Main {
 
-    // entry point of the application
+    // điểm bắt đầu của ứng dụng
     public static void main(String[] args) {
-        // get valid array size (positive integer) from user
+        // lấy kích thước mảng hợp lệ (số nguyên dương) từ người dùng
         int size = getInt("Enter number of array:",
                 "Error range(number>0)", "Invalid!", 1, Integer.MAX_VALUE);
 
-        int[] array = generateRandomArray(size); // generate random integer array
+        int[] array = generateRandomArray(size); // tạo mảng số nguyên ngẫu nhiên
 
-        // display array before sorting
+        // hiển thị mảng trước khi sắp xếp
         System.out.print("Unsorted array:");
         display(array);
 
-        // sort the array in ascending order using bubble sort
+        // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán sắp xếp nổi bọt
         bubbleSort(array);
 
-        // display array after sorting
+        // hiển thị mảng sau khi sắp xếp
         System.out.print("Sorted array:");
         display(array);
     }
 
-    // generates an array of random integers within the range of the array length
+    // tạo một mảng các số nguyên ngẫu nhiên nằm trong phạm vi độ dài của mảng
     public static int[] generateRandomArray(int size) {
-        int[] array = new int[size]; // allocate array with specified size
-        Random randomObj = new Random(); // random number generator
+        int[] array = new int[size]; // cấp phát mảng với kích thước được chỉ định
+        Random randomObj = new Random(); // bộ tạo số ngẫu nhiên
 
-        // fill each element with a random integer from 0 to size - 1
+        // điền vào mỗi phần tử một số nguyên ngẫu nhiên từ 0 đến size - 1
         for (int i = 0; i < array.length; i++) {
             array[i] = randomObj.nextInt(array.length);
         }
 
-        return array; // return populated array
+        return array; // trả về mảng đã điền dữ liệu
     }
 
-    // displays all array elements in bracketed format
+    // hiển thị tất cả các phần tử của mảng dưới dạng trong dấu ngoặc vuông
     public static void display(int[] array) {
-        String string = " ["; // opening bracket for formatted output
+        String string = " ["; // dấu ngoặc vuông mở đầu cho chuỗi đầu ra đã định dạng
 
-        // append each element with comma separators
+        // nối từng phần tử với dấu phẩy ngăn cách
         for (int i = 0; i < array.length; i++) {
             string += array[i];
 
             if (i < array.length - 1) {
-                string += ", "; // comma separator between elements
+                string += ", "; // dấu phẩy ngăn cách giữa các phần tử
             } else {
-                string += "]"; // closing bracket after the last element
+                string += "]"; // dấu ngoặc vuông đóng sau phần tử cuối cùng
             }
         }
 
-        System.out.println(string); // print formatted array string
+        System.out.println(string); // in chuỗi mảng đã định dạng
     }
 
-    // sorts the array in ascending order using the Bubble Sort algorithm
+    // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán Bubble Sort
     public static void bubbleSort(int[] array) {
-        int temp; // temporary variable for swapping elements
+        int temp; // biến tạm dùng để hoán đổi các phần tử
 
-        // outer loop controls the number of passes
+        // vòng lặp ngoài điều khiển số lượt duyệt
         for (int i = 0; i < array.length - 1; i++) {
-            // bubble the largest unsorted element to the end of the unsorted portion
+            // đưa phần tử lớn nhất chưa sắp xếp về cuối phần mảng chưa được sắp xếp
             for (int j = 0; j < array.length - 1 - i; j++) {
                 if (array[j] > array[j + 1]) {
                     temp = array[j];
@@ -74,27 +74,27 @@ public class Main {
         }
     }
 
-    // prompts the user until a valid integer within [min, max] is entered
+    // yêu cầu người dùng nhập cho đến khi nhận được một số nguyên hợp lệ trong khoảng [min, max]
     public static int getInt(
             String messageInfo,
             String messageErrorOutOfRange,
             String messageErrorInvalidNumber,
             int min, int max) {
-        Scanner scanner = new Scanner(System.in); // scanner for reading console input
+        Scanner scanner = new Scanner(System.in); // đối tượng Scanner để đọc dữ liệu nhập từ console
 
-        // loop until valid input is received
+        // lặp cho đến khi nhận được dữ liệu nhập hợp lệ
         do {
             try {
-                System.out.println(messageInfo); // display input prompt
-                int number = Integer.parseInt(scanner.nextLine()); // parse user input
+                System.out.println(messageInfo); // hiển thị thông báo yêu cầu nhập
+                int number = Integer.parseInt(scanner.nextLine()); // chuyển đổi dữ liệu nhập của người dùng sang số nguyên
 
-                // check if number is within the allowed range
+                // kiểm tra xem số có nằm trong phạm vi cho phép không
                 if (number >= min && number <= max) {
-                    return number; // return valid integer
+                    return number; // trả về số nguyên hợp lệ
                 }
-                System.out.println(messageErrorOutOfRange); // out-of-range error message
+                System.out.println(messageErrorOutOfRange); // thông báo lỗi ngoài phạm vi
             } catch (NumberFormatException e) {
-                System.out.println(messageErrorInvalidNumber); // invalid number format error message
+                System.out.println(messageErrorInvalidNumber); // thông báo lỗi định dạng số không hợp lệ
             }
         } while (true);
     }
