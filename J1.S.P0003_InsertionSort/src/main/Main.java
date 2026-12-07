@@ -1,103 +1,103 @@
 package main;
 
-import java.util.Random; // for generating random numbers
-import java.util.Scanner; // for reading user input from console
+import java.util.Random; // dùng để sinh số ngẫu nhiên
+import java.util.Scanner; // dùng để đọc dữ liệu người dùng nhập từ bàn phím
 
-// Main class to generate, display, and sort an array using Insertion Sort
+// Lớp chính dùng để tạo, hiển thị và sắp xếp mảng bằng thuật toán Insertion Sort
 public class Main {
 
-    // entry point of the application
+    // điểm bắt đầu của chương trình
     public static void main(String[] args) {
-        // get valid array size (positive integer) from user
+        // lấy kích thước mảng hợp lệ (số nguyên dương) từ người dùng
         int size = getInt("Enter number of array:",
                 "Error range(number>0)", "Invalid!", 1, Integer.MAX_VALUE);
 
-        int[] array = generateRandomArray(size); // generate random integer array
+        int[] array = generateRandomArray(size); // tạo mảng số nguyên ngẫu nhiên
 
-        // display array before sorting
+        // hiển thị mảng trước khi sắp xếp
         System.out.print("Unsorted array:");
         display(array);
 
-        // sort the array in ascending order using insertion sort
+        // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán insertion sort
         insertionSort(array);
 
-        // display array after sorting
+        // hiển thị mảng sau khi sắp xếp
         System.out.print("Sorted array:");
         display(array);
     }
 
-    // generates an array of random integers within the range of the array length
+    // tạo mảng chứa các số nguyên ngẫu nhiên trong phạm vi độ dài của mảng
     public static int[] generateRandomArray(int size) {
-        int[] array = new int[size]; // allocate array with specified size
-        Random randomObj = new Random(); // random number generator
+        int[] array = new int[size]; // cấp phát mảng với kích thước đã cho
+        Random randomObj = new Random(); // đối tượng sinh số ngẫu nhiên
 
-        // fill each element with a random integer from 0 to size - 1
+        // gán cho từng phần tử một số nguyên ngẫu nhiên từ 0 đến size - 1
         for (int i = 0; i < array.length; i++) {
             array[i] = randomObj.nextInt(array.length);
         }
 
-        return array; // return populated array
+        return array; // trả về mảng đã được điền dữ liệu
     }
 
-    // displays all array elements in bracketed format
+    // hiển thị tất cả phần tử của mảng theo định dạng có dấu ngoặc vuông
     public static void display(int[] array) {
-        String string = " ["; // opening bracket for formatted output
+        String string = " ["; // dấu ngoặc mở đầu cho chuỗi kết quả
 
-        // append each element with comma separators
+        // nối từng phần tử kèm dấu phẩy phân cách
         for (int i = 0; i < array.length; i++) {
             string += array[i];
 
             if (i < array.length - 1) {
-                string += ", "; // comma separator between elements
+                string += ", "; // dấu phẩy phân cách giữa các phần tử
             } else {
-                string += "]"; // closing bracket after the last element
+                string += "]"; // dấu ngoặc đóng sau phần tử cuối cùng
             }
         }
 
-        System.out.println(string); // print formatted array string
+        System.out.println(string); // in chuỗi mảng đã định dạng ra màn hình
     }
 
-    // sorts the array in ascending order using the Insertion Sort algorithm
+    // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán Insertion Sort
     public static void insertionSort(int[] array) {
-        int j; // index for scanning the sorted portion
-        int key; // current element to be inserted into the sorted portion
+        int j; // chỉ số dùng để duyệt ngược qua đoạn đã được sắp xếp
+        int key; // phần tử hiện tại cần chèn vào đoạn đã sắp xếp
 
-        // iterate through the unsorted portion starting from the second element
+        // duyệt qua đoạn chưa sắp xếp bắt đầu từ phần tử thứ hai
         for (int i = 1; i < array.length; i++) {
-            key = array[i]; // store current element
-            j = i - 1; // start comparing with the last element of the sorted portion
+            key = array[i]; // lưu giá trị phần tử hiện tại
+            j = i - 1; // bắt đầu so sánh với phần tử cuối cùng của đoạn đã sắp xếp
 
-            // shift elements greater than key one position to the right
+            // dịch các phần tử lớn hơn key sang phải một vị trí
             while (j >= 0 && array[j] > key) {
                 array[j + 1] = array[j];
                 j--;
             }
 
-            array[j + 1] = key; // insert key into its correct sorted position
+            array[j + 1] = key; // chèn key vào đúng vị trí đã sắp xếp
         }
     }
 
-    // prompts the user until a valid integer within [min, max] is entered
+    // yêu cầu người dùng nhập cho đến khi nhận được số nguyên hợp lệ trong đoạn [min, max]
     public static int getInt(
             String messageInfo,
             String messageErrorOutOfRange,
             String messageErrorInvalidNumber,
             int min, int max) {
-        Scanner scanner = new Scanner(System.in); // scanner for reading console input
+        Scanner scanner = new Scanner(System.in); // đối tượng đọc dữ liệu nhập từ console
 
-        // loop until valid input is received
+        // lặp lại cho đến khi nhập đúng định dạng và nằm trong khoảng cho phép
         do {
             try {
-                System.out.println(messageInfo); // display input prompt
-                int number = Integer.parseInt(scanner.nextLine()); // parse user input
+                System.out.println(messageInfo); // hiển thị lời nhắc nhập liệu
+                int number = Integer.parseInt(scanner.nextLine()); // chuyển chuỗi nhập vào thành số nguyên
 
-                // check if number is within the allowed range
+                // kiểm tra số có nằm trong khoảng cho phép hay không
                 if (number >= min && number <= max) {
-                    return number; // return valid integer
+                    return number; // trả về số nguyên hợp lệ
                 }
-                System.out.println(messageErrorOutOfRange); // out-of-range error message
+                System.out.println(messageErrorOutOfRange); // thông báo lỗi ngoài phạm vi cho phép
             } catch (NumberFormatException e) {
-                System.out.println(messageErrorInvalidNumber); // invalid number format error message
+                System.out.println(messageErrorInvalidNumber); // thông báo lỗi nhập sai định dạng số
             }
         } while (true);
     }
