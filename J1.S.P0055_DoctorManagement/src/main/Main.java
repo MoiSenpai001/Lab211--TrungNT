@@ -17,8 +17,8 @@ public class Main {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        DoctorController doctorController = new DoctorController();
-        doctorController.run();
+        DoctorController doctorController = new DoctorController(); // khởi tạo đối tượng điều khiển chính
+        doctorController.run(); // chạy vòng lặp menu chương trình
     }
 
 }
