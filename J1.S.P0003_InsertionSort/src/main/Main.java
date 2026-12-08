@@ -19,11 +19,10 @@ public class Main {
         display(array);
 
         // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán insertion sort
-        insertionSort(array);
-
+       int[] insertionSortedArray = insertionSort(array);
         // hiển thị mảng sau khi sắp xếp
         System.out.print("Sorted array:");
-        display(array);
+        display(sortedArray);
     }
 
     // tạo mảng chứa các số nguyên ngẫu nhiên trong phạm vi độ dài của mảng
@@ -58,23 +57,26 @@ public class Main {
     }
 
     // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán Insertion Sort
-    public static void insertionSort(int[] array) {
-        int j; // chỉ số dùng để duyệt ngược qua đoạn đã được sắp xếp
-        int key; // phần tử hiện tại cần chèn vào đoạn đã sắp xếp
+    public static int[] insertionSort(int[] array) {
+        int[] sortedArray = array.clone(); // nhân bản ra mảng mới để sắp xếp
+        int key; // biến lưu giá trị phần tử đang cần chèn vào đúng vị trí
+        int j; // chỉ số dùng để duyệt ngược về phần mảng đã sắp xếp
 
-        // duyệt qua đoạn chưa sắp xếp bắt đầu từ phần tử thứ hai
-        for (int i = 1; i < array.length; i++) {
-            key = array[i]; // lưu giá trị phần tử hiện tại
-            j = i - 1; // bắt đầu so sánh với phần tử cuối cùng của đoạn đã sắp xếp
+        // duyệt từ phần tử thứ hai (chỉ số 1) đến hết mảng
+        for (int i = 1; i < sortedArray.length; i++) {
+            key = sortedArray[i]; // lấy phần tử hiện tại làm mốc để chèn
+            j = i - 1;
 
-            // dịch các phần tử lớn hơn key sang phải một vị trí
-            while (j >= 0 && array[j] > key) {
-                array[j + 1] = array[j];
+            // dịch chuyển các phần tử lớn hơn key sang phải một vị trí
+            while (j >= 0 && sortedArray[j] > key) {
+                sortedArray[j + 1] = sortedArray[j];
                 j--;
             }
 
-            array[j + 1] = key; // chèn key vào đúng vị trí đã sắp xếp
+            // chèn key vào đúng vị trí đã tìm được
+            sortedArray[j + 1] = key;
         }
+        return sortedArray; // trả về mảng mới đã sắp xếp
     }
 
     // yêu cầu người dùng nhập cho đến khi nhận được số nguyên hợp lệ trong đoạn [min, max]

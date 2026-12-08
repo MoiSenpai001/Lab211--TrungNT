@@ -19,11 +19,11 @@ public class Main {
         display(array);
 
         // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán sắp xếp nổi bọt
-        bubbleSort(array);
+        int[] sortedArray = bubbleSort(array);
 
         // hiển thị mảng sau khi sắp xếp
         System.out.print("Sorted array:");
-        display(array);
+        display(sortedArray);
     }
 
     // tạo một mảng các số nguyên ngẫu nhiên nằm trong phạm vi độ dài của mảng
@@ -57,21 +57,25 @@ public class Main {
         System.out.println(string); // in chuỗi mảng đã định dạng
     }
 
-    // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán Bubble Sort
-    public static void bubbleSort(int[] array) {
+    /*
+- Trả về một mảng mới được sắp xếp theo thứ tự tăng dần bằng thuật toán Bubble Sort,
+- giữ nguyên mảng đầu vào ban đầu không bị thay đổi.
+     */
+    public static int[] bubbleSort(int[] array) {
         int temp; // biến tạm dùng để hoán đổi các phần tử
-
+        int[] sortedArray = array.clone(); // nhân bản ra mảng mới để sắp xếp
         // vòng lặp ngoài điều khiển số lượt duyệt
-        for (int i = 0; i < array.length - 1; i++) {
+        for (int i = 0; i < sortedArray.length - 1; i++) {
             // đưa phần tử lớn nhất chưa sắp xếp về cuối phần mảng chưa được sắp xếp
-            for (int j = 0; j < array.length - 1 - i; j++) {
-                if (array[j] > array[j + 1]) {
-                    temp = array[j];
-                    array[j] = array[j + 1];
-                    array[j + 1] = temp;
+            for (int j = 0; j < sortedArray.length - 1 - i; j++) {
+                if (sortedArray[j] > sortedArray[j + 1]) {
+                    temp = sortedArray[j];
+                    sortedArray[j] = sortedArray[j + 1];
+                    sortedArray[j + 1] = temp;
                 }
             }
         }
+        return sortedArray;
     }
 
     // yêu cầu người dùng nhập cho đến khi nhận được một số nguyên hợp lệ trong khoảng [min, max]

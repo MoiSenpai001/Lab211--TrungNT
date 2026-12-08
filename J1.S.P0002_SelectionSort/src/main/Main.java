@@ -19,11 +19,11 @@ public class Main {
         display(array);
 
         // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán selection sort
-        selectionSort(array);
+        int[]sortArray = selectionSort(array);
 
         // hiển thị mảng sau khi sắp xếp
         System.out.print("Sorted array:");
-        display(array);
+        display(sortArray);
     }
 
     // tạo mảng chứa các số nguyên ngẫu nhiên trong phạm vi độ dài của mảng
@@ -58,28 +58,30 @@ public class Main {
     }
 
     // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán Selection Sort
-    public static void selectionSort(int[] array) {
+    public static int[] selectionSort(int[] array) {
         int temp; // biến tạm dùng để hoán đổi giá trị hai phần tử
+        int[] sortedArray = array.clone(); // nhân bản ra mảng mới để sắp xếp
         int minIndex; // chỉ số của phần tử nhỏ nhất trong đoạn chưa được sắp xếp
 
         // dịch chuyển ranh giới của đoạn chưa sắp xếp từng bước một
-        for (int i = 0; i < array.length - 1; i++) {
+        for (int i = 0; i < sortedArray.length - 1; i++) {
             minIndex = i; // giả sử phần tử tại vị trí hiện tại là nhỏ nhất
 
             // tìm chỉ số của phần tử nhỏ nhất trong các phần tử còn lại
-            for (int j = i + 1; j < array.length; j++) {
-                if (array[minIndex] > array[j]) {
+            for (int j = i + 1; j < sortedArray.length; j++) {
+                if (sortedArray[minIndex] > sortedArray[j]) {
                     minIndex = j; // cập nhật lại chỉ số nhỏ nhất
                 }
             }
 
             // hoán đổi phần tử nhỏ nhất tìm được với phần tử tại vị trí ranh giới hiện tại
             if (minIndex != i) {
-                temp = array[minIndex];
-                array[minIndex] = array[i];
-                array[i] = temp;
+                temp = sortedArray[minIndex];
+                sortedArray[minIndex] = sortedArray[i];
+                sortedArray[i] = temp;
             }
         }
+        return sortedArray; // tra ve mang da sap xep
     }
 
     // yêu cầu người dùng nhập cho đến khi nhận được số nguyên hợp lệ trong đoạn [min, max]
