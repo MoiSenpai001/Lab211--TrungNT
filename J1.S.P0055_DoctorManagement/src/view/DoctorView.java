@@ -117,4 +117,3 @@ public class DoctorView {
         System.out.println(body); // in toàn bộ dữ liệu các hàng
     }
 }
-}

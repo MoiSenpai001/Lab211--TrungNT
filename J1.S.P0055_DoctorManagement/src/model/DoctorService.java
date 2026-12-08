@@ -12,117 +12,64 @@ import java.util.Map;
  *
  * @author Tuan Tran
  */
+// Lớp quản lý danh sách và xử lý các nghiệp vụ liên quan đến bác sĩ
 public class DoctorService {
-    private Map<String, Doctor> doctorMap;
 
-    public DoctorService() {
-        this.doctorMap = new HashMap<>();
-    }
-
-    public Map<String, Doctor> getDoctorMap() {
-        return doctorMap;
-    }
-
-    public void addDoctor(Doctor doctor) throws Exception {
-        if (doctorMap.containsKey(doctor.getCode())) {
-            throw new Exception("Doctor code [" + doctor.getCode() + "] is duplicate.");
-        }
-        doctorMap.put(doctor.getCode(), doctor);
-    }
-
-    public void updateDoctor(String code, String name, String specialization, int availability) throws Exception {
-        if (!doctorMap.containsKey(code)) {
-            throw new Exception("Doctor code doesn’t exist.");
-        }
-        Doctor newDoctor = new Doctor(code, name, specialization, availability);
-        doctorMap.put(code, newDoctor);
-    }
-
-    public void deleteDoctor(String code) throws Exception {
-        if (!doctorMap.containsKey(code)) {
-            throw new Exception("Doctor code doesn’t exist.");
-        }
-        doctorMap.remove(code);
-    }
-
-    public Map<String, Doctor> searchDoctor(String input) {
-        Map<String, Doctor> result = new HashMap<>();
-        for (Doctor doctor : doctorMap.values()) {
-            if (doctor.getCode().toLowerCase().contains(input.toLowerCase())
-                    || doctor.getName().toLowerCase().contains(input.toLowerCase())
-                    || doctor.getSpecialization().toLowerCase().contains(input.toLowerCase())) {
-                result.put(doctor.getCode(), doctor);
-            }
-        }
-        return result;
-    }
-    
-    public boolean isEmpty() {
-        return doctorMap.isEmpty();
-    }
-}
-package model;
-
-import java.util.HashMap; // dùng để khởi tạo cấu trúc lưu trữ dạng cặp khóa - giá trị
-import java.util.Map; // dùng để khai báo kiểu dữ liệu ánh xạ quản lý danh sách bác sĩ
-
-// Lớp xử lý nghiệp vụ và quản lý dữ liệu bác sĩ
-public class DoctorService {
-    private Map<String, Doctor> doctorMap; // lưu trữ danh sách bác sĩ với khóa là mã bác sĩ (code)
+    private Map<String, Doctor> doctorMap; // lưu trữ thông tin bác sĩ với khóa (Key) là mã bác sĩ
 
     // khởi tạo danh sách bác sĩ rỗng
     public DoctorService() {
         this.doctorMap = new HashMap<>();
     }
 
-    // trả về toàn bộ bản đồ danh sách bác sĩ hiện có
+    // lấy toàn bộ danh sách bác sĩ hiện có
     public Map<String, Doctor> getDoctorMap() {
         return doctorMap;
     }
 
-    // thêm một bác sĩ mới vào danh sách, ném ngoại lệ nếu mã bác sĩ đã tồn tại
+    // thêm một bác sĩ mới vào hệ thống
     public void addDoctor(Doctor doctor) throws Exception {
-        // kiểm tra xem mã bác sĩ đã có trong danh sách chưa
+        // ném ngoại lệ nếu mã bác sĩ đã tồn tại trong danh sách
         if (doctorMap.containsKey(doctor.getCode())) {
-            throw new Exception("Doctor code [" + doctor.getCode() + "] is duplicate."); // báo lỗi trùng mã
+            throw new Exception("Doctor code [" + doctor.getCode() + "] is duplicate.");
         }
-        doctorMap.put(doctor.getCode(), doctor); // thêm bác sĩ mới vào danh sách
+        doctorMap.put(doctor.getCode(), doctor); // lưu bác sĩ mới vào Map
     }
 
-    // cập nhật thông tin bác sĩ theo mã code, ném ngoại lệ nếu không tìm thấy mã
+    // cập nhật thông tin bác sĩ dựa trên mã code
     public void updateDoctor(String code, String name, String specialization, int availability) throws Exception {
-        // kiểm tra xem mã bác sĩ có tồn tại trong danh sách không
+        // ném ngoại lệ nếu không tìm thấy mã bác sĩ cần sửa
         if (!doctorMap.containsKey(code)) {
-            throw new Exception("Doctor code doesn’t exist."); // báo lỗi không tồn tại mã
+            throw new Exception("Doctor code doesn’t exist.");
         }
-        Doctor newDoctor = new Doctor(code, name, specialization, availability); // tạo đối tượng bác sĩ với thông tin mới
-        doctorMap.put(code, newDoctor); // ghi đè thông tin mới vào mã bác sĩ cũ
+        Doctor newDoctor = new Doctor(code, name, specialization, availability); // tạo đối tượng với thông tin mới
+        doctorMap.put(code, newDoctor); // ghi đè dữ liệu mới lên mã bác sĩ cũ
     }
 
-    // xóa bác sĩ khỏi danh sách theo mã code, ném ngoại lệ nếu không tìm thấy mã
+    // xóa một bác sĩ khỏi danh sách theo mã code
     public void deleteDoctor(String code) throws Exception {
-        // kiểm tra xem mã bác sĩ có tồn tại trong danh sách không
+        // ném ngoại lệ nếu mã bác sĩ không tồn tại
         if (!doctorMap.containsKey(code)) {
-            throw new Exception("Doctor code doesn’t exist."); // báo lỗi không tồn tại mã
+            throw new Exception("Doctor code doesn’t exist.");
         }
-        doctorMap.remove(code); // xóa bác sĩ có mã tương ứng khỏi danh sách
+        doctorMap.remove(code); // loại bỏ bác sĩ khỏi Map
     }
 
-    // tìm kiếm bác sĩ theo từ khóa (khớp một phần trên mã, tên hoặc chuyên khoa, không phân biệt hoa thường)
+    // tìm kiếm các bác sĩ có mã, tên hoặc chuyên khoa chứa từ khóa (không phân biệt hoa thường)
     public Map<String, Doctor> searchDoctor(String input) {
-        Map<String, Doctor> result = new HashMap<>(); // lưu trữ danh sách bác sĩ tìm thấy
+        Map<String, Doctor> result = new HashMap<>(); // lưu danh sách bác sĩ khớp điều kiện tìm kiếm
 
-        // duyệt qua tất cả các bác sĩ hiện có trong danh sách
+        // duyệt qua từng bác sĩ trong danh sách hiện có
         for (Doctor doctor : doctorMap.values()) {
-            // kiểm tra từ khóa có xuất hiện trong mã, tên hoặc chuyên khoa không
+            // đối chiếu từ khóa với mã, tên và chuyên khoa
             if (doctor.getCode().toLowerCase().contains(input.toLowerCase())
                     || doctor.getName().toLowerCase().contains(input.toLowerCase())
                     || doctor.getSpecialization().toLowerCase().contains(input.toLowerCase())) {
-                result.put(doctor.getCode(), doctor); // đưa bác sĩ khớp điều kiện vào danh sách kết quả
+                result.put(doctor.getCode(), doctor); // thêm bác sĩ phù hợp vào kết quả
             }
         }
 
-        return result; // trả về danh sách kết quả tìm kiếm
+        return result; // trả về danh sách tìm được
     }
 
     // kiểm tra xem danh sách bác sĩ có đang trống hay không
@@ -130,3 +77,4 @@ public class DoctorService {
         return doctorMap.isEmpty();
     }
 }
+

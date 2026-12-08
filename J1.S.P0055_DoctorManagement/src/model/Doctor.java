@@ -60,4 +60,5 @@ public class Doctor {
     public String toString() {
         return "Doctor{" + code + ", " + name + ", " + specialization + ", " + availability + '}';
     }
+}
 

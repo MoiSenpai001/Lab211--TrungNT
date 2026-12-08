@@ -162,3 +162,4 @@ public class DoctorController {
         view.setBody(body.toString()); // truyền nội dung bảng sang View
         view.displayDoctors(); // hiển thị toàn bộ bảng ra console
     }
+}
