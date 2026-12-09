@@ -15,7 +15,7 @@ public enum Course {
     C_CPP("C/C++");
     private String language;
 
-    // Constructor
+    // Hàm khởi tạo
     Course(String language) {
         this.language = language;
     }

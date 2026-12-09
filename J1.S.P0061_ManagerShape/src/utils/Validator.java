@@ -20,17 +20,14 @@ public class Validator {
     }
 
     /**
-     * Returns a valid double value scanned from the input.
+     * Trả về giá trị số thực (double) hợp lệ được nhập từ bàn phím.
      *
-     * @param messageInfo The message to be printed instructing the user to
-     * input.
-     * @param messageErrorOutOfRange The message to be printed if the parsed
-     * value is out of range.
-     * @param messageErrorInvalidNumber The message to be printed if the input
-     * does not contain a parsable double.
-     * @param min The minimum limit value.
-     * @param max The maximum limit value.
-     * @return The valid double value scanned from the input.
+     * @param messageInfo Thông báo hướng dẫn người dùng nhập dữ liệu.
+     * @param messageErrorOutOfRange Thông báo lỗi khi giá trị nằm ngoài khoảng cho phép.
+     * @param messageErrorInvalidNumber Thông báo lỗi khi dữ liệu nhập không phải là số thực hợp lệ.
+     * @param min Giá trị giới hạn nhỏ nhất.
+     * @param max Giá trị giới hạn lớn nhất.
+     * @return Giá trị số thực hợp lệ đã nhập.
      */
     public static double getDouble(
             String messageInfo,

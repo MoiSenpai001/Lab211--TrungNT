@@ -14,7 +14,7 @@ import controller.DoctorController;
 public class Main {
 
     /**
-     * @param args the command line arguments
+     * @param args các tham số dòng lệnh
      */
     public static void main(String[] args) {
         DoctorController doctorController = new DoctorController(); // khởi tạo đối tượng điều khiển chính

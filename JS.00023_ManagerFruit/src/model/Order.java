@@ -30,7 +30,7 @@ public class Order {
         return sum;
     }
 
-    // Getters
+    // Các hàm lấy giá trị (Getters)
     public String getCustomerName() { return customerName; }
     public ArrayList<Item> getItems() { return items; }
     public double getTotal() { return total; }

@@ -67,13 +67,13 @@ public class Validator {
 
     public static Date getDate(String messageInfo, String messageErrorDate, final String REGEX) {
         SimpleDateFormat dateFormat = new SimpleDateFormat(REGEX);
-        dateFormat.setLenient(false); // Ensures strict parsing
+        dateFormat.setLenient(false); // Bắt buộc kiểm tra ngày tháng nghiêm ngặt
 
         do {
             System.out.print(messageInfo);
             String input = SCANNER.nextLine();
             
-            // Check if the input strictly matches the required pattern
+            // Kiểm tra xem dữ liệu nhập có khớp đúng với định dạng yêu cầu hay không
             if (!input.matches("\\d{2}-\\d{2}-\\d{4}")) {
                 System.out.println(messageErrorDate);
                 continue;
