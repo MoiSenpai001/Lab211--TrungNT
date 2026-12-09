@@ -28,7 +28,7 @@ public class Main {
         display(array);
 
         // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán Quick Sort
-        int[] sortedArray = quickSort(array);
+        int[] sortedArray = sortArray(array);
 
         // hiển thị mảng sau khi sắp xếp
         System.out.print("Sorted array:");
@@ -67,21 +67,21 @@ public class Main {
     }
 
     // trả về mảng mới đã sắp xếp bằng Quick Sort, giữ nguyên mảng gốc
-    public static int[] quickSort(int[] array) {
+    public static int[] sortArray(int[] array) {
         int[] sortedArray = array.clone(); // nhân bản ra mảng mới để sắp xếp
-        quickSortHelper(sortedArray, 0, sortedArray.length - 1);
+        quickSort(sortedArray, 0, sortedArray.length - 1);
         return sortedArray; // trả về mảng mới đã sắp xếp
     }
 
     // hàm đệ quy phân hoạch và sắp xếp từng phần của mảng
-    private static void quickSortHelper(int[] array, int left, int right) {
+    public static void quickSort(int[] array, int left, int right) {
         if (left < right) {
             // tìm vị trí chính xác của chốt (pivot) sau khi phân hoạch
             int pivotIndex = partition(array, left, right);
 
             // đệ quy sắp xếp các phần tử bên trái và bên phải của chốt
-            quickSortHelper(array, left, pivotIndex - 1);
-            quickSortHelper(array, pivotIndex + 1, right);
+            quickSort(array, left, pivotIndex - 1);
+            quickSort(array, pivotIndex + 1, right);
         }
     }
 
@@ -89,24 +89,23 @@ public class Main {
     private static int partition(int[] array, int left, int right) {
         int pivot = array[right]; // chọn phần tử cuối cùng làm chốt (pivot)
         int i = left - 1; // chỉ số của vùng chứa các phần tử nhỏ hơn chốt
-        int temp;
 
         for (int j = left; j < right; j++) {
             // nếu phần tử hiện tại nhỏ hơn hoặc bằng chốt thì hoán đổi vào vùng bên trái
             if (array[j] <= pivot) {
-                i++;
-                temp = array[i];
-                array[i] = array[j];
-                array[j] = temp;
+                swap(array, ++i, j);
             }
         }
 
-        // đưa chốt (pivot) về đúng vị trí đứng giữa hai vùng
-        temp = array[i + 1];
-        array[i + 1] = array[right];
-        array[right] = temp;
-
+        swap(array, i + 1, right); // đưa chốt (pivot) về đúng vị trí giữa hai vùng
         return i + 1; // trả về chỉ số mới của chốt
+    }
+
+    // hoán đổi hai phần tử tại vị trí i và j trong mảng
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
     }
 
     // yêu cầu người dùng nhập cho đến khi nhận được một số nguyên hợp lệ trong khoảng [min, max]
