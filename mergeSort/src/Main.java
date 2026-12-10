@@ -103,7 +103,11 @@ public class Main {
 
         // so sánh từng phần tử của hai mảng tạm và đưa phần tử nhỏ hơn vào mảng chính
         while (i < leftArray.length && j < rightArray.length) {
-            array[k++] = (leftArray[i] <= rightArray[j]) ? leftArray[i++] : rightArray[j++];
+            if (leftArray[i] <= rightArray[j]) {
+                array[k++] = leftArray[i++];
+            } else {
+                array[k++] = rightArray[j++];
+            }
         }
 
         // sao chép các phần tử còn sót lại của leftArray (nếu có)
