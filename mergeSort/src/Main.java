@@ -12,7 +12,7 @@
 import java.util.Random; // dùng để tạo số ngẫu nhiên
 import java.util.Scanner; // dùng để đọc dữ liệu nhập từ người dùng qua console
 
-// Lớp chính thực hiện tạo, hiển thị và sắp xếp mảng bằng Quick Sort
+// Lớp chính thực hiện tạo, hiển thị và sắp xếp mảng bằng Merge Sort
 public class Main {
 
     // điểm bắt đầu của ứng dụng
@@ -27,7 +27,7 @@ public class Main {
         System.out.print("Unsorted array:");
         display(array);
 
-        // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán Quick Sort
+        // sắp xếp mảng theo thứ tự tăng dần bằng thuật toán Merge Sort
         int[] sortedArray = sortArray(array);
 
         // hiển thị mảng sau khi sắp xếp
@@ -66,46 +66,55 @@ public class Main {
         System.out.println(string); // in chuỗi mảng đã định dạng
     }
 
-    // trả về mảng mới đã sắp xếp bằng Quick Sort, giữ nguyên mảng gốc
+    // trả về mảng mới đã sắp xếp bằng Merge Sort, giữ nguyên mảng gốc
     public static int[] sortArray(int[] array) {
         int[] sortedArray = array.clone(); // nhân bản ra mảng mới để sắp xếp
-        quickSort(sortedArray, 0, sortedArray.length - 1);
+        mergeSort(sortedArray, 0, sortedArray.length - 1);
         return sortedArray; // trả về mảng mới đã sắp xếp
     }
 
-    // hàm đệ quy phân hoạch và sắp xếp từng phần của mảng
-    public static void quickSort(int[] array, int left, int right) {
+    // hàm đệ quy chia đôi mảng thành các mảng con và sắp xếp bằng Merge Sort
+    public static void mergeSort(int[] array, int left, int right) {
         if (left < right) {
-            // tìm vị trí chính xác của chốt (pivot) sau khi phân hoạch
-            int pivotIndex = partition(array, left, right);
+            int mid = left + (right - left) / 2; // tìm chỉ số ở giữa
 
-            // đệ quy sắp xếp các phần tử bên trái và bên phải của chốt
-            quickSort(array, left, pivotIndex - 1);
-            quickSort(array, pivotIndex + 1, right);
+            mergeSort(array, left, mid); // sắp xếp nửa bên trái
+            mergeSort(array, mid + 1, right); // sắp xếp nửa bên phải
+
+            merge(array, left, mid, right); // trộn hai nửa đã sắp xếp lại với nhau
         }
     }
 
-    // hàm phân hoạch: chọn phần tử cuối làm chốt, đưa số nhỏ hơn sang trái, lớn hơn sang phải
-    private static int partition(int[] array, int left, int right) {
-        int pivot = array[right]; // chọn phần tử cuối cùng làm chốt (pivot)
-        int i = left - 1; // chỉ số của vùng chứa các phần tử nhỏ hơn chốt
+    // hàm trộn hai mảng con đã sắp xếp: array[left..mid] và array[mid+1..right]
+    private static void merge(int[] array, int left, int mid, int right) {
+        // tạo hai mảng tạm để lưu dữ liệu của hai nửa
+        int[] leftArray = new int[mid - left + 1];
+        int[] rightArray = new int[right - mid];
 
-        for (int j = left; j < right; j++) {
-            // nếu phần tử hiện tại nhỏ hơn hoặc bằng chốt thì hoán đổi vào vùng bên trái
-            if (array[j] <= pivot) {
-                swap(array, ++i, j);
-            }
+        // sao chép dữ liệu từ mảng chính vào hai mảng tạm
+        for (int i = 0; i < leftArray.length; i++) {
+            leftArray[i] = array[left + i];
+        }
+        for (int j = 0; j < rightArray.length; j++) {
+            rightArray[j] = array[mid + 1 + j];
         }
 
-        swap(array, i + 1, right); // đưa chốt (pivot) về đúng vị trí giữa hai vùng
-        return i + 1; // trả về chỉ số mới của chốt
-    }
+        int i = 0, j = 0, k = left; // chỉ số duyệt leftArray, rightArray và mảng chính
 
-    // hoán đổi hai phần tử tại vị trí i và j trong mảng
-    private static void swap(int[] array, int i, int j) {
-        int temp = array[i];
-        array[i] = array[j];
-        array[j] = temp;
+        // so sánh từng phần tử của hai mảng tạm và đưa phần tử nhỏ hơn vào mảng chính
+        while (i < leftArray.length && j < rightArray.length) {
+            array[k++] = (leftArray[i] <= rightArray[j]) ? leftArray[i++] : rightArray[j++];
+        }
+
+        // sao chép các phần tử còn sót lại của leftArray (nếu có)
+        while (i < leftArray.length) {
+            array[k++] = leftArray[i++];
+        }
+
+        // sao chép các phần tử còn sót lại của rightArray (nếu có)
+        while (j < rightArray.length) {
+            array[k++] = rightArray[j++];
+        }
     }
 
     // yêu cầu người dùng nhập cho đến khi nhận được một số nguyên hợp lệ trong khoảng [min, max]
