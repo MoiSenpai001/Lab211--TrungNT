@@ -1,0 +1,1350 @@
+================================================================================
+BAI 51 - BMI (J1.S.P0051_BMI)
+================================================================================
+
+// --- File: J1.S.P0051_BMI\src\main\Main.java ---
+package main;
+
+
+import java.util.Scanner; // dung de doc du lieu nhap tu ban phim
+
+// Lop chinh thuc hien chuong trinh may tinh thuong va tinh chi so BMI
+public class Main {
+
+    // diem bat dau cua ung dung
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in); // khoi tao doi tuong Scanner dung chung
+
+        // vong lap vo han hien thi menu va xu ly lua chon cua nguoi dung
+        while (true) {
+            System.out.println("========= Calculator Program ========="); // in tieu de chuong trinh
+            System.out.println("1. Normal Calculator"); // lua chon 1: may tinh co ban
+            System.out.println("2. BMI Calculator"); // lua chon 2: tinh chi so BMI
+            System.out.println("3. Exit"); // lua chon 3: thoat chuong trinh
+
+            int choice = getInt(sc, "Please choice one option: ", 1, 3); // nhan lua chon hop le tu 1 den 3
+
+            // re nhanh theo lua chon nguoi dung nhap
+            switch (choice) {
+                case 1:
+                    handleNormal(sc); // goi ham xu ly may tinh co ban
+                    break; // thoat khoi switch
+                case 2:
+                    handleBMI(sc); // goi ham xu ly tinh chi so BMI
+                    break; // thoat khoi switch
+                case 3:
+                    System.exit(0); // ket thuc chuong trinh
+                    break; // thoat khoi switch
+            }
+        }
+    }
+
+    // yeu cau nguoi dung nhap so nguyen hop le trong khoang [min, max]
+    private static int getInt(Scanner sc, String msg, int min, int max) {
+        while (true) { // lap cho den khi nhap duoc so nguyen hop le
+            try {
+                System.out.print(msg); // in thong bao yeu cau nhap
+                int n = Integer.parseInt(sc.nextLine()); // doc chuoi nhap va ep kieu sang int
+                if (n >= min && n <= max) { // kiem tra so co nam trong [min, max] khong
+                    return n; // tra ve so nguyen hop le
+                }
+                System.out.println("Just be " + min + "->" + max); // thong bao loi neu ngoai pham vi
+            } catch (NumberFormatException e) { // bat loi khi nguoi dung nhap khong phai so nguyen
+                System.out.println("Invalid!"); // thong bao loi dinh dang
+            }
+        }
+    }
+
+    // yeu cau nguoi dung nhap mot so thuc (double) hop le
+    private static double getDouble(Scanner sc, String msg) {
+        while (true) { // lap cho den khi nhap duoc so thuc hop le
+            try {
+                System.out.print(msg); // in thong bao yeu cau nhap
+                return Double.parseDouble(sc.nextLine()); // doc chuoi nhap va ep kieu sang double
+            } catch (NumberFormatException e) { // bat loi khi nguoi dung nhap khong phai so thuc
+                System.out.println("Invalid!"); // thong bao loi dinh dang
+            }
+        }
+    }
+
+    // xu ly chuc nang may tinh thuong (tinh lien tiep theo bo nho tam)
+    private static void handleNormal(Scanner sc) {
+        System.out.println("----- Normal Calculator -----"); // in tieu de chuc nang
+        double a = getDouble(sc, "Enter number: "); // nhap so hang dau tien (luu ket qua tam)
+
+        while (true) { // lap de nhap toan tu va so tiep theo
+            System.out.print("Enter Operator: "); // yeu cau nhap toan tu
+            String op = sc.nextLine().trim(); // doc toan tu va xoa khoang trang thua
+
+            if (op.equals("=")) { // neu nhap dau "=" thi ket thuc phep tinh
+                System.out.println("Result: " + a); // in ket qua cuoi cung
+                break; // thoat vong lap de quay ve menu chinh
+            }
+
+            if (!op.matches("^[\\+\\-\\*/\\^]$")) { // kiem tra toan tu co thuoc (+, -, *, /, ^) khong
+                System.out.println("Please input (+, -, *, /, ^)"); // nhac nhap lai dung toan tu
+                continue; // bo qua luot hien tai va yeu cau nhap lai toan tu
+            }
+
+            double b = getDouble(sc, "Enter number: "); // nhap so hang tiep theo
+
+            try {
+                // thuc hien phep tinh tuong ung voi toan tu da nhap
+                switch (op) {
+                    case "+":
+                        a += b; // phep cong
+                        break;
+                    case "-":
+                        a -= b; // phep tru
+                        break;
+                    case "*":
+                        a *= b; // phep nhan
+                        break;
+                    case "/":
+                        if (b == 0) { // kiem tra chia cho 0
+                            throw new ArithmeticException("Can not divide with 0!"); // nem ngoai le neu mau so bang 0
+                        }
+                        a /= b; // phep chia
+                        break;
+                    case "^":
+                        a = Math.pow(a, b); // phep luy thua a^b
+                        break;
+                }
+                System.out.println("Memory: " + a); // in ket qua tam thoi sau phep tinh
+            } catch (ArithmeticException e) { // bat loi chia cho 0
+                System.out.println(e.getMessage()); // in thong bao loi chia cho 0
+            }
+        }
+    }
+
+    // xu ly chuc nang tinh chi so BMI va phan loai the trang
+    private static void handleBMI(Scanner sc) {
+        System.out.println("----- BMI Calculator -----"); // in tieu de chuc nang
+        double weight = getDouble(sc, "Enter Weight(kg): "); // nhap can nang (kg)
+        double height = getDouble(sc, "Enter Height(cm): "); // nhap chieu cao (cm)
+
+        double bmi = weight / Math.pow(height / 100, 2); // doi chieu cao sang met va tinh BMI = weight / (height/100)^2
+        String status; // bien luu trang thai the trang theo chi so BMI
+
+        // phan loai the trang dua tren gia tri BMI
+        if (bmi < 19) {
+            status = "UNDER STANDARD"; // thieu can
+        } else if (bmi <= 25) {
+            status = "STANDARD"; // binh thuong
+        } else if (bmi <= 30) {
+            status = "OVER WEIGHT"; // thua can
+        } else if (bmi <= 40) {
+            status = "FAT"; // beo phi
+        } else {
+            status = "VERY FAT"; // rat beo phi
+        }
+
+        System.out.printf("BMI Number: %.2f\n", bmi); // in chi so BMI lam tron 2 chu so thap phan
+        System.out.println("BMI Status: " + status); // in ket qua phan loai the trang
+    }
+}
+
+
+================================================================================
+BAI 55 - DOCTOR MANAGEMENT (J1.S.P0055_DoctorManagement)
+================================================================================
+
+// --- File: J1.S.P0055_DoctorManagement\src\controller\DoctorController.java ---
+package controller;
+
+import model.Doctor; // dung de tao va thao tac voi doi tuong bac si
+import java.util.Map; // dung de nhan danh sach bac si tu lop dich vu
+import model.DoctorService; // dung de goi cac chuc nang xu ly du lieu bac si
+import view.DoctorView; // dung de nhap lieu va hien thi thong tin ra console
+
+// Lop dieu phoi luong hoat dong giua giao dien (View) va xu ly nghiep vu (Service)
+public class DoctorController {
+
+    private DoctorService doctorService; // doi tuong xu ly logic du lieu bac si
+    private DoctorView view; // doi tuong quan ly giao dien nhap xuat console
+
+    // khoi tao cac thanh phan dich vu va giao dien
+    public DoctorController() {
+        doctorService = new DoctorService();
+        view = new DoctorView();
+    }
+
+    // khoi tao menu va chay vong lap xu ly lua chon cua nguoi dung
+    public void run() {
+        // them cac muc chuc nang vao menu hien thi
+        view.addItem("Add Doctor");
+        view.addItem("Update Doctor");
+        view.addItem("Delete Doctor");
+        view.addItem("Search Doctor");
+        view.addItem("Display All Doctors");
+        view.addItem("Exit");
+
+        int choice; // luu lua chon chuc nang cua nguoi dung
+
+        // lap lai viec hien thi menu va thuc thi chuc nang cho den khi chon thoat (6)
+        do {
+            view.showMenu(); // hien thi danh sach menu ra man hinh
+            choice = view.getChoice(); // doc lua chon hop le tu nguoi dung
+            switch (choice) {
+                case 1:
+                    addDoctor(); // thuc hien them bac si moi
+                    break;
+                case 2:
+                    updateDoctor(); // thuc hien cap nhat thong tin bac si
+                    break;
+                case 3:
+                    deleteDoctor(); // thuc hien xoa bac si
+                    break;
+                case 4:
+                    searchDoctor(); // thuc hien tim kiem bac si
+                    break;
+                case 5:
+                    displayAllDoctors(); // hien thi toan bo danh sach bac si
+                    break;
+                case 6:
+                    System.out.println("Exiting program..."); // thong bao ket thuc chuong trinh
+                    break;
+            }
+        } while (choice != 6);
+    }
+
+    // thu thap thong tin tu nguoi dung va them bac si moi vao he thong
+    public void addDoctor() {
+        String code = view.getCode(); // nhap ma bac si
+        String name = view.getName(); // nhap ten bac si
+        String specialization = view.getSpecialization(); // nhap chuyen khoa
+        int availability = view.getAvailability(); // nhap so luong lich trong
+        Doctor doctor = new Doctor(code, name, specialization, availability); // tao doi tuong bac si moi
+
+        try {
+            doctorService.addDoctor(doctor); // goi dich vu luu bac si vao danh sach
+            view.setMess("Doctor added successfully: " + doctor); // thiet lap thong bao thanh cong
+            view.displayMessages(); // in thong bao thanh cong ra man hinh
+        } catch (Exception e) {
+            view.setError(e.getMessage()); // lay noi dung loi (trung ma)
+            view.displayErrorMessages(); // in thong bao loi ra man hinh
+        }
+    }
+
+    // kiem tra ma bac si, hien thi thong tin cu va cap nhat thong tin moi
+    public void updateDoctor() {
+        String code = view.getCode(); // nhap ma bac si can sua
+
+        // kiem tra xem ma bac si co ton tai trong danh sach khong
+        if (!doctorService.getDoctorMap().containsKey(code)) {
+            view.setError("Doctor code doesn’t exist."); // thiet lap thong bao loi khong tim thay
+            view.displayErrorMessages(); // hien thi loi ra man hinh
+            return; // ket thuc ham som neu ma khong ton tai
+        }
+
+        // hien thi thong tin hien tai cua bac si truoc khi cap nhat
+        view.setMess("Before update: " + doctorService.getDoctorMap().get(code));
+        view.displayMessages();
+        view.setMess("ENTER NEW INFO:");
+        view.displayMessages();
+
+        // doc cac thong tin moi tu nguoi dung
+        String name = view.getName();
+        String specialization = view.getSpecialization();
+        int availability = view.getAvailability();
+
+        try {
+            doctorService.updateDoctor(code, name, specialization, availability); // thuc hien cap nhat du lieu
+            view.setMess("Doctor updated successfully!"); // thiet lap thong bao thanh cong
+            view.displayMessages(); // in thong bao ra man hinh
+        } catch (Exception e) {
+            view.setError(e.getMessage()); // thiet lap thong bao loi neu co ngoai le
+            view.displayErrorMessages(); // in loi ra man hinh
+        }
+    }
+
+    // yeu cau nhap ma bac si va xoa khoi danh sach
+    public void deleteDoctor() {
+        String code = view.getCode(); // nhap ma bac si can xoa
+
+        try {
+            doctorService.deleteDoctor(code); // goi dich vu xoa bac si
+            view.setMess("Doctor deleted successfully!"); // thiet lap thong bao xoa thanh cong
+            view.displayMessages(); // hien thi thong bao
+        } catch (Exception e) {
+            view.setError(e.getMessage()); // thiet lap thong bao loi neu ma khong ton tai
+            view.displayErrorMessages(); // hien thi loi
+        }
+    }
+
+    // tim kiem bac si theo tu khoa nhap vao va hien thi ket qua duoi dang bang
+    public void searchDoctor() {
+        String input = view.getKeySearch(); // nhap tu khoa tim kiem
+        Map<String, Doctor> result = doctorService.searchDoctor(input); // lay danh sach bac si khop tu khoa
+
+        // kiem tra xem co tim thay ket qua nao khong
+        if (result.isEmpty()) {
+            view.setError("No matching doctors found."); // thong bao khong tim thay bac si phu hop
+            view.displayErrorMessages();
+        } else {
+            renderDoctorTable(result); // dinh dang va hien thi danh sach ket qua tim duoc
+        }
+    }
+
+    // hien thi toan bo danh sach bac si hien co trong he thong
+    public void displayAllDoctors() {
+        // kiem tra danh sach co dang rong hay khong
+        if (doctorService.isEmpty()) {
+            view.setError("List is empty!"); // thong bao danh sach trong
+            view.displayErrorMessages();
+            return; // thoat ham neu khong co du lieu
+        }
+        renderDoctorTable(doctorService.getDoctorMap()); // dinh dang va hien thi toan bo danh sach
+    }
+
+    // dinh dang du lieu danh sach bac si thanh cac cot thang hang va gui sang View hien thi
+    private void renderDoctorTable(Map<String, Doctor> targetMap) {
+        // tao dong tieu de bang voi do rong co dinh cho tung cot
+        String strHeader = String.format("%-10s %-20s %-20s %-10s", "Code", "Name", "Specialization", "Availability");
+        view.setHeader(strHeader); // truyen tieu de sang View
+
+        StringBuilder body = new StringBuilder(); // bo dem chuoi de ghep cac dong du lieu bac si
+
+        // duyet qua tung bac si va dinh dang thong tin theo dung do rong cot
+        for (Doctor doctor : targetMap.values()) {
+            body.append(String.format("%-10s %-20s %-20s %-10s\n", doctor.getCode(), doctor.getName(),
+                    doctor.getSpecialization(), doctor.getAvailability()));
+        }
+
+        view.setBody(body.toString()); // truyen noi dung bang sang View
+        view.displayDoctors(); // hien thi toan bo bang ra console
+    }
+}
+
+
+// --- File: J1.S.P0055_DoctorManagement\src\main\Main.java ---
+package main;
+
+import controller.DoctorController;
+
+
+public class Main {
+
+    // @param args cac tham so dong lenh
+    public static void main(String[] args) {
+        DoctorController doctorController = new DoctorController(); // khoi tao doi tuong dieu khien chinh
+        doctorController.run(); // chay vong lap menu chuong trinh
+    }
+
+}
+
+
+// --- File: J1.S.P0055_DoctorManagement\src\model\Doctor.java ---
+package model;
+
+// Lop doi tuong luu tru thong tin cua mot bac si
+public class Doctor {
+    private String code; // ma dinh danh duy nhat cua bac si
+    private String name; // ho va ten bac si
+    private String specialization; // chuyen khoa cua bac si
+    private int availability; // so luong lich trong co the tiep nhan benh nhan
+
+    // khoi tao doi tuong bac si voi day du thong tin dau vao
+    public Doctor(String code, String name, String specialization, int availability) {
+        setCode(code); // gan ma bac si
+        setName(name); // gan ten bac si
+        setSpecialization(specialization); // gan chuyen khoa
+        setAvailability(availability); // gan so luong lich trong
+    }
+
+    // tra ve ma bac si
+    public String getCode() {
+        return code;
+    }
+
+    // cap nhat ma bac si
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    // tra ve ten bac si
+    public String getName() {
+        return name;
+    }
+
+    // cap nhat ten bac si
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    // tra ve chuyen khoa cua bac si
+    public String getSpecialization() {
+        return specialization;
+    }
+
+    // cap nhat chuyen khoa cua bac si
+    public void setSpecialization(String specialization) {
+        this.specialization = specialization;
+    }
+
+    // tra ve so luong lich trong
+    public int getAvailability() {
+        return availability;
+    }
+
+    // cap nhat so luong lich trong
+    public void setAvailability(int availability) {
+        this.availability = availability;
+    }
+
+    // tra ve chuoi bieu dien thong tin cua doi tuong bac si
+    @Override
+    public String toString() {
+        return "Doctor{" + code + ", " + name + ", " + specialization + ", " + availability + '}';
+    }
+}
+
+
+
+// --- File: J1.S.P0055_DoctorManagement\src\model\DoctorService.java ---
+package model;
+
+import java.util.HashMap;
+import java.util.Map;
+
+
+// Lop quan ly danh sach va xu ly cac nghiep vu lien quan den bac si
+public class DoctorService {
+
+    private Map<String, Doctor> doctorMap; // luu tru thong tin bac si voi khoa (Key) la ma bac si
+
+    // khoi tao danh sach bac si rong
+    public DoctorService() {
+        this.doctorMap = new HashMap<>();
+    }
+
+    // lay toan bo danh sach bac si hien co
+    public Map<String, Doctor> getDoctorMap() {
+        return doctorMap;
+    }
+
+    // them mot bac si moi vao he thong
+    public void addDoctor(Doctor doctor) throws Exception {
+        // nem ngoai le neu ma bac si da ton tai trong danh sach
+        if (doctorMap.containsKey(doctor.getCode())) {
+            throw new Exception("Doctor code [" + doctor.getCode() + "] is duplicate.");
+        }
+        doctorMap.put(doctor.getCode(), doctor); // luu bac si moi vao Map
+    }
+
+    // cap nhat thong tin bac si dua tren ma code
+    public void updateDoctor(String code, String name, String specialization, int availability) throws Exception {
+        // nem ngoai le neu khong tim thay ma bac si can sua
+        if (!doctorMap.containsKey(code)) {
+            throw new Exception("Doctor code doesn’t exist.");
+        }
+        Doctor newDoctor = new Doctor(code, name, specialization, availability); // tao doi tuong voi thong tin moi
+        doctorMap.put(code, newDoctor); // ghi de du lieu moi len ma bac si cu
+    }
+
+    // xoa mot bac si khoi danh sach theo ma code
+    public void deleteDoctor(String code) throws Exception {
+        // nem ngoai le neu ma bac si khong ton tai
+        if (!doctorMap.containsKey(code)) {
+            throw new Exception("Doctor code doesn’t exist.");
+        }
+        doctorMap.remove(code); // loai bo bac si khoi Map
+    }
+
+    // tim kiem cac bac si co ma, ten hoac chuyen khoa chua tu khoa (khong phan biet hoa thuong)
+    public Map<String, Doctor> searchDoctor(String input) {
+        Map<String, Doctor> result = new HashMap<>(); // luu danh sach bac si khop dieu kien tim kiem
+
+        // duyet qua tung bac si trong danh sach hien co
+        for (Doctor doctor : doctorMap.values()) {
+            // doi chieu tu khoa voi ma, ten va chuyen khoa
+            if (doctor.getCode().toLowerCase().contains(input.toLowerCase())
+                    || doctor.getName().toLowerCase().contains(input.toLowerCase())
+                    || doctor.getSpecialization().toLowerCase().contains(input.toLowerCase())) {
+                result.put(doctor.getCode(), doctor); // them bac si phu hop vao ket qua
+            }
+        }
+
+        return result; // tra ve danh sach tim duoc
+    }
+
+    // kiem tra xem danh sach bac si co dang trong hay khong
+    public boolean isEmpty() {
+        return doctorMap.isEmpty();
+    }
+}
+
+
+
+// --- File: J1.S.P0055_DoctorManagement\src\utils\Validator.java ---
+package utils;
+
+import java.util.Scanner; // dung de doc du lieu nhap tu nguoi dung qua console
+
+// Lop tien ich kiem tra va xac thuc du lieu dau vao tu ban phim
+public class Validator {
+
+    private static final Scanner SCANNER = new Scanner(System.in); // doi tuong Scanner dung chung cho toan bo lop
+
+    // ngan khong cho khoi tao doi tuong tu ben ngoai vi chi dung cac phuong thuc tinh
+    private Validator() {
+    }
+
+    // yeu cau nguoi dung nhap cho den khi nhan duoc mot so nguyen hop le trong khoang [min, max]
+    public static int getInt(String messageInfo, String messsageErrorOutOfRange,
+            String messageErrorNumber, int min, int max) {
+        int number = 0; // luu gia tri so nguyen sau khi chuyen doi
+        boolean isValid = false; // co danh dau trang thai nhap hop le
+
+        // lap cho den khi nhan duoc du lieu nhap hop le
+        while (!isValid) {
+            try {
+                System.out.print(messageInfo); // hien thi thong bao yeu cau nhap
+                number = Integer.parseInt(SCANNER.nextLine()); // chuyen doi du lieu nhap sang so nguyen
+
+                // kiem tra xem so co nam trong pham vi cho phep khong
+                if (number >= min && number <= max) {
+                    isValid = true; // danh dau hop le de thoat vong lap
+                } else {
+                    System.out.println(messsageErrorOutOfRange); // thong bao loi ngoai pham vi
+                }
+            } catch (NumberFormatException e) {
+                System.out.println(messageErrorNumber); // thong bao loi dinh dang so khong hop le
+            }
+        }
+        return number; // tra ve so nguyen hop le
+    }
+
+    // yeu cau nguoi dung nhap cho den khi nhan duoc mot so thuc hop le trong khoang [min, max]
+    public static double getDouble(String messageInfo, String messsageErrorOutOfRange,
+            String messageErrorNumber, double min, double max) {
+        double number = 0; // luu gia tri so thuc sau khi chuyen doi
+        boolean isValid = false; // co danh dau trang thai nhap hop le
+
+        // lap cho den khi nhan duoc du lieu nhap hop le
+        while (!isValid) {
+            try {
+                System.out.print(messageInfo); // hien thi thong bao yeu cau nhap
+                number = Double.parseDouble(SCANNER.nextLine()); // chuyen doi du lieu nhap sang so thuc
+
+                // kiem tra xem so co nam trong pham vi cho phep khong
+                if (number >= min && number <= max) {
+                    isValid = true; // danh dau hop le de thoat vong lap
+                } else {
+                    System.out.println(messsageErrorOutOfRange); // thong bao loi ngoai pham vi
+                }
+            } catch (NumberFormatException e) {
+                System.out.println(messageErrorNumber); // thong bao loi dinh dang so khong hop le
+            }
+        }
+        return number; // tra ve so thuc hop le
+    }
+
+    // yeu cau nguoi dung nhap cho den khi nhan duoc chuoi khop voi bieu thuc chinh quy (REGEX)
+    public static String getString(String messageInfo, String messageError,
+            final String REGEX) {
+        String str = ""; // luu chuoi nguoi dung nhap vao
+        boolean isValid = false; // co danh dau trang thai chuoi hop le
+
+        // lap cho den khi chuoi nhap vao khop voi dinh dang yeu cau
+        while (!isValid) {
+            System.out.print(messageInfo); // hien thi thong bao yeu cau nhap
+            str = SCANNER.nextLine(); // doc ca dong van ban tu ban phim
+
+            // kiem tra chuoi co khop voi bieu thuc chinh quy hay khong
+            if (str.matches(REGEX)) {
+                isValid = true; // danh dau hop le de thoat vong lap
+            } else {
+                System.out.println(messageError); // thong bao loi sai dinh dang chuoi
+            }
+        }
+
+        return str; // tra ve chuoi hop le
+    }
+}
+
+// --- File: J1.S.P0055_DoctorManagement\src\view\DoctorView.java ---
+package view;
+
+import java.util.ArrayList; // dung de luu tru danh sach cac muc menu
+import utils.Validator; // dung de kiem tra tinh hop le cua du lieu nhap tu nguoi dung
+
+// Lop giao dien console chiu trach nhiem nhap du lieu va hien thi ket qua ra man hinh
+public class DoctorView {
+
+    private String header; // luu chuoi tieu de bang danh sach bac si
+    private String body; // luu chuoi noi dung cac dong cua bang
+    private String mess; // luu chuoi thong bao trang thai thanh cong
+    private String error; // luu chuoi thong bao loi
+    ArrayList<String> menu = new ArrayList<>(); // danh sach luu cac lua chon cua menu chinh
+
+    // them mot muc lua chon moi vao danh sach menu
+    public void addItem(String s) {
+        menu.add(s);
+    }
+
+    // in tieu de chuong trinh va toan bo cac muc menu ra man hinh
+    public void showMenu() {
+        System.out.println("========= Doctor Management Program ========="); // in tieu de chuong trinh
+        // duyet va in tung muc menu kem so thu tu bat dau tu 1
+        for (int i = 0; i < menu.size(); i++) {
+            System.out.println((i + 1) + ". " + menu.get(i));
+        }
+    }
+
+    // yeu cau nguoi dung nhap lua chon menu hop le trong khoang tu 1 den so luong muc menu
+    public int getChoice() {
+        return Validator.getInt(
+                "Enter your choice: ",
+                "Number must be in range [1, " + menu.size() + "].",
+                "Invalid format! Please enter an integer.",
+                1, menu.size());
+    }
+
+    // yeu cau nguoi dung nhap ma bac si dung dinh dang "DOC <so>" (vi du: DOC 1)
+    public String getCode() {
+        return Validator.getString(
+                "Enter Code: ",
+                "Input does not match the required format.",
+                "DOC\\s\\d+"); // bieu thuc chinh quy yeu cau chu DOC, mot khoang trang va cac chu so
+    }
+
+    // yeu cau nguoi dung nhap ten bac si (khong duoc de trong hoac chi chua dau cach)
+    public String getName() {
+        return Validator.getString(
+                "Enter Name: ",
+                "Error: Name cannot be empty",
+                "^(?!\\s*$).+"); // bieu thuc chinh quy dam bao chuoi co it nhat mot ky tu khong phai khoang trang
+    }
+
+    // yeu cau nguoi dung nhap chuyen khoa (khong duoc de trong hoac chi chua dau cach)
+    public String getSpecialization() {
+        return Validator.getString(
+                "Enter Specialization: ",
+                "Error: Specialization cannot be empty",
+                "^(?!\\s*$).+");
+    }
+
+    // yeu cau nguoi dung nhap so luong lich trong hop le (so nguyen khong am >= 0)
+    public int getAvailability() {
+        return Validator.getInt(
+                "Enter Availability: ",
+                "Error: Availability must be a non-negative number!",
+                "Error: Availability must be a non-negative number!",
+                0, Integer.MAX_VALUE);
+    }
+
+    // yeu cau nguoi dung nhap tu khoa tim kiem (khong duoc de trong)
+    public String getKeySearch() {
+        return Validator.getString(
+                "Enter search term: ",
+                "Error: Search term cannot be empty",
+                "^(?!\\s*$).+");
+    }
+
+    // cap nhat chuoi tieu de bang
+    public void setHeader(String header) {
+        this.header = header;
+    }
+
+    // cap nhat chuoi noi dung bang
+    public void setBody(String body) {
+        this.body = body;
+    }
+
+    // cap nhat noi dung thong bao thong thuong
+    public void setMess(String mess) {
+        this.mess = mess;
+    }
+
+    // cap nhat noi dung thong bao loi
+    public void setError(String error) {
+        this.error = error;
+    }
+
+    // cap nhat danh sach menu
+    public void setMenu(ArrayList<String> menu) {
+        this.menu = menu;
+    }
+
+    // in thong bao thanh cong hoac thong tin ra man hinh
+    public void displayMessages() {
+        System.out.println(mess);
+    }
+
+    // in thong bao loi ra man hinh
+    public void displayErrorMessages() {
+        System.out.println(error);
+    }
+
+    // in tieu de va noi dung bang danh sach bac si ra man hinh
+    public void displayDoctors() {
+        System.out.println(header); // in dong tieu de cot
+        System.out.println(body); // in toan bo du lieu cac hang
+    }
+}
+
+
+================================================================================
+BAI 56 - MANAGER WORKER (J1.S.P0056_ManagerWorker)
+================================================================================
+
+// --- File: J1.S.P0056_ManagerWorker\src\controller\Manager.java ---
+package controller; // khai bao package chua lop dieu khien
+
+import java.util.ArrayList; // dung de tao danh sach dong ArrayList
+import java.util.Collections; // dung de sap xep danh sach
+import java.util.Date; // dung de lay ngay gio hien tai khi dieu chinh luong
+import java.util.List; // dung giao dien List cho danh sach
+import model.SalaryHistory; // nhap lop SalaryHistory luu lich su luong
+import model.SalaryHistory.SalaryStatus; // nhap enum trang thai tang/giam luong
+import model.Worker; // nhap lop Worker dai dien cho cong nhan
+import view.WorkerView; // nhap lop WorkerView de tuong tac voi nguoi dung
+
+// Lop dieu khien quan ly danh sach cong nhan va lich su dieu chinh luong
+public class Manager {
+
+    private final List<Worker> workers; // danh sach luu tru cac cong nhan
+    private final List<SalaryHistory> histories; // danh sach luu tru lich su thay doi luong
+    private final WorkerView view; // doi tuong giao dien hien thi va nhap lieu
+
+    // khoi tao Manager voi view truyen vao
+    public Manager(WorkerView view) {
+        this.histories = new ArrayList<>(); // cap phat danh sach rong cho lich su luong
+        this.workers = new ArrayList<>(); // cap phat danh sach rong cho cong nhan
+        this.view = view; // gan doi tuong view duoc truyen vao
+    }
+
+    // kiem tra xem ma cong nhan da ton tai trong danh sach hay chua
+    private boolean isExist(String id) {
+        return getWorker(id) != null; // tra ve true neu tim thay cong nhan, nguoc lai false
+    }
+
+    // tim va tra ve cong nhan theo ma (khong phan biet hoa thuong)
+    private Worker getWorker(String id) {
+        for (Worker worker : workers) { // duyet tung cong nhan trong danh sach
+            if (worker.getId().equalsIgnoreCase(id)) { // so sanh ma khong phan biet chu hoa/thuong
+                return worker; // tra ve cong nhan neu khop ma
+            }
+        }
+        return null; // tra ve null neu khong tim thay
+    }
+
+    // nhap thong tin va them cong nhan moi vao danh sach
+    public void addWorker() throws Exception {
+        Worker worker = view.inputWorker(); // goi view nhap thong tin cong nhan moi
+        if (isExist(worker.getId())) { // kiem tra trung ma cong nhan
+            throw new Exception("Worker with ID " + worker.getId() + " already exists."); // nem loi neu ma da ton tai
+        }
+        if (!workers.add(worker)) { // them cong nhan vao danh sach va kiem tra ket qua
+            throw new Exception("Can not add worker!"); // nem loi neu them that bai
+        }
+        view.displayMessage("Add success: \n" + worker); // thong bao them thanh cong
+    }
+
+    // luu mot ban ghi lich su thay doi luong
+    public boolean addSalaryHistory(SalaryHistory history) {
+        return histories.add(history); // them ban ghi vao danh sach lich su va tra ve ket qua
+    }
+
+    // xu ly tang luong cho cong nhan va ghi nhan vao lich su
+    public void upSalary() throws Exception {
+        String code = view.inputWorkerId(); // nhap ma cong nhan can tang luong
+        double amount = view.inputSalaryAmount(); // nhap so tien tang them
+        Worker worker = changeSalary(SalaryStatus.UP, code, amount); // thuc hien tang luong cho cong nhan
+        SalaryHistory history = new SalaryHistory(worker.getId(), worker.getSalary(), SalaryStatus.UP, new Date()); // tao ban ghi lich su moi voi ngay hien tai
+        if (!addSalaryHistory(history)) { // luu ban ghi vao danh sach lich su
+            throw new Exception("Can not up salary!"); // nem loi neu luu lich su that bai
+        }
+        view.displayMessage("Up success: \n" + history); // thong bao tang luong thanh cong
+    }
+
+    // xu ly giam luong cho cong nhan va ghi nhan vao lich su
+    public void downSalary() throws Exception {
+        String code = view.inputWorkerId(); // nhap ma cong nhan can giam luong
+        double amount = view.inputSalaryAmount(); // nhap so tien can giam
+        Worker worker = changeSalary(SalaryStatus.DOWN, code, amount); // thuc hien giam luong cho cong nhan
+        SalaryHistory history = new SalaryHistory(worker.getId(), worker.getSalary(), SalaryStatus.DOWN, new Date()); // tao ban ghi lich su moi voi ngay hien tai
+        if (!addSalaryHistory(history)) { // luu ban ghi vao danh sach lich su
+            throw new Exception("Can not down salary!"); // nem loi neu luu lich su that bai
+        }
+        view.displayMessage("Down success: \n" + history); // thong bao giam luong thanh cong
+    }
+
+    // thay doi luong cong nhan theo trang thai UP hoac DOWN
+    private Worker changeSalary(SalaryStatus status, String code, double amount) throws Exception {
+        if (workers.isEmpty()) { // kiem tra danh sach cong nhan co rong khong
+            throw new Exception("List is empty! Can not change salary"); // nem loi neu chua co cong nhan nao
+        }
+        if (!isExist(code)) { // kiem tra ma cong nhan co ton tai khong
+            throw new Exception("Can not found code!"); // nem loi neu khong tim thay ma
+        }
+        if (amount <= 0) { // kiem tra so tien dieu chinh co duong khong
+            throw new Exception("Amount of money must be > 0 "); // nem loi neu so tien <= 0
+        }
+        Worker worker = getWorker(code); // lay doi tuong cong nhan theo ma
+        switch (status) { // xu ly theo trang thai tang hoac giam
+            case UP:
+                worker.setSalary(worker.getSalary() + amount); // cong them tien vao luong hien tai
+                break; // thoat khoi switch
+            case DOWN:
+                if (worker.getSalary() - amount < 0) { // kiem tra luong sau khi giam co bi am khong
+                    throw new Exception("Can not down " + amount); // nem loi neu vuot qua luong hien tai
+                }
+                worker.setSalary(worker.getSalary() - amount); // tru bot tien khoi luong hien tai
+                break; // thoat khoi switch
+        }
+        return worker; // tra ve doi tuong cong nhan da cap nhat luong
+    }
+
+    // sap xep va hien thi lich su thay doi luong
+    public void showHistory() throws Exception {
+        if (histories.isEmpty()) { // kiem tra danh sach lich su co rong khong
+            throw new Exception("History Salary is empty!!"); // nem loi neu chua co lich su nao
+        }
+        Collections.sort(histories); // sap xep danh sach lich su theo ma cong nhan
+        view.displayHistory(histories, workers); // goi view in bang lich su luong
+    }
+
+    // hien thi danh sach cong nhan hien co
+    public void showWorker() throws Exception {
+        if (workers.isEmpty()) { // kiem tra danh sach cong nhan co rong khong
+            throw new Exception("List Worker is empty!!"); // nem loi neu chua co cong nhan nao
+        }
+        view.displayWorkers(workers); // goi view in danh sach cong nhan
+    }
+}
+
+// --- File: J1.S.P0056_ManagerWorker\src\main\Main.java ---
+package main; // khai bao package chua lop chinh
+
+import controller.Manager; // nhap lop Manager de dieu khien nghiep vu
+import view.WorkerView; // nhap lop WorkerView de hien thi va nhap lieu
+
+// Lop chinh khoi chay chuong trinh quan ly cong nhan
+public class Main {
+
+    // diem bat dau cua ung dung
+    public static void main(String[] args) {
+        WorkerView view = new WorkerView(); // khoi tao doi tuong giao dien nhap/xuat
+        Manager control = new Manager(view); // khoi tao bo dieu khien xu ly nghiep vu voi view
+
+        // vong lap vo han hien thi menu va xu ly lua chon cua nguoi dung
+        do {
+            int choice = view.showMenuAndGetChoice(); // hien thi menu va nhan lua chon (1-5)
+            try {
+                // re nhanh theo lua chon nguoi dung nhap
+                switch (choice) {
+                    case 1:
+                        control.addWorker(); // goi ham them cong nhan moi
+                        break; // thoat khoi switch
+                    case 2:
+                        control.upSalary(); // goi ham tang luong cho cong nhan
+                        break; // thoat khoi switch
+                    case 3:
+                        control.downSalary(); // goi ham giam luong cho cong nhan
+                        break; // thoat khoi switch
+                    case 4:
+                        control.showHistory(); // goi ham hien thi lich su thay doi luong
+                        break; // thoat khoi switch
+                    case 5:
+                        System.exit(0); // ket thuc chuong trinh voi ma thoat 0
+                }
+            } catch (Exception ex) {
+                view.displayMessage(ex.getMessage()); // in thong bao loi neu co ngoai le xay ra
+            }
+        } while (true); // lap lai lien tuc cho den khi nguoi dung chon thoat
+    }
+}
+
+// --- File: J1.S.P0056_ManagerWorker\src\model\SalaryHistory.java ---
+package model; // khai bao package chua cac lop mo hinh du lieu
+
+import java.io.Serializable; // dung de ho tro tuan tu hoa doi tuong
+import java.text.SimpleDateFormat; // dung de dinh dang ngay thang thanh chuoi
+import java.util.Date; // dung de luu thong tin ngay thang
+
+
+// Lop mo ta ban ghi lich su thay doi luong cua cong nhan
+public class SalaryHistory implements Comparable<SalaryHistory>, Serializable {
+
+    // Trang thai dieu chinh luong (tang hoac giam)
+    public enum SalaryStatus {
+        UP, DOWN; // UP: tang luong, DOWN: giam luong
+
+        // tra ve trang thai tang luong
+        public static SalaryStatus getUP() {
+            return UP; // tra ve hang so UP
+        }
+
+        // tra ve trang thai giam luong
+        public static SalaryStatus getDOWN() {
+            return DOWN; // tra ve hang so DOWN
+        }
+    }
+
+    private String workerID; // ma cong nhan
+    private double salaryUpdate; // muc luong sau khi cap nhat
+    private SalaryStatus status; // trang thai tang/giam luong
+    private Date date; // ngay thuc hien dieu chinh luong
+
+    // ham khoi tao mac dinh
+    public SalaryHistory() {
+    }
+
+    // ham khoi tao day du thong tin lich su luong
+    public SalaryHistory(String workerID, double salaryUpdate, SalaryStatus status, Date date) {
+        this.workerID = workerID; // gan ma cong nhan
+        this.salaryUpdate = salaryUpdate; // gan muc luong cap nhat
+        this.status = status; // gan trang thai tang/giam
+        this.date = date; // gan ngay dieu chinh
+    }
+
+    // lay ma cong nhan
+    public String getWorkerID() {
+        return workerID; // tra ve ma cong nhan
+    }
+
+    // gan ma cong nhan
+    public void setWorkerID(String workerID) {
+        this.workerID = workerID; // cap nhat ma cong nhan
+    }
+
+    // lay muc luong da cap nhat
+    public double getSalaryUpdate() {
+        return salaryUpdate; // tra ve muc luong cap nhat
+    }
+
+    // gan muc luong cap nhat (phai lon hon 0)
+    public void setSalaryUpdate(double salaryUpdate) {
+        // Kiem tra luong co lon hon 0 khong
+        if (salaryUpdate <= 0) {
+            throw new IllegalArgumentException("Invalid Salary. Salary must be a positive number."); // nem loi neu luong <= 0
+        }
+        this.salaryUpdate = salaryUpdate; // cap nhat muc luong hop le
+    }
+
+    // lay trang thai dieu chinh luong
+    public SalaryStatus getStatus() {
+        return status; // tra ve trang thai UP hoac DOWN
+    }
+
+    // gan trang thai dieu chinh luong
+    public void setStatus(SalaryStatus status) {
+        this.status = status; // cap nhat trang thai
+    }
+
+    // lay ngay dieu chinh luong
+    public Date getDate() {
+        return date; // tra ve doi tuong Date
+    }
+
+    // gan ngay dieu chinh luong
+    public void setDate(Date date) {
+        this.date = date; // cap nhat ngay dieu chinh
+    }
+
+    // tra ve chuoi bieu dien ban ghi lich su luong
+    @Override
+    public String toString() {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy"); // tao bo dinh dang ngay dd/MM/yyyy
+        return "SalaryHistory{" + workerID + ", " + salaryUpdate + ", " + status + ", " + dateFormat.format(date) + '}'; // ghep cac thong tin thanh chuoi
+    }
+
+    // so sanh hai ban ghi lich su theo ma cong nhan de sap xep
+    @Override
+    public int compareTo(SalaryHistory o) {
+        return workerID.compareTo(o.workerID); // so sanh chuoi workerID theo thu tu tu dien
+    }
+
+}
+
+
+// --- File: J1.S.P0056_ManagerWorker\src\model\Worker.java ---
+package model; // khai bao package chua cac lop mo hinh du lieu
+
+import java.io.Serializable; // dung de ho tro tuan tu hoa doi tuong
+import utils.Validator; // nhap lop Validator de kiem tra du lieu nhap vao
+
+
+// Lop mo ta thong tin cua mot cong nhan
+public class Worker implements Serializable {
+
+    private String id; // ma cong nhan
+    private String name; // ten cong nhan
+    private int age; // tuoi cong nhan
+    private double salary; // muc luong hien tai
+    private String workLocation; // dia diem lam viec
+
+    // ham khoi tao mac dinh
+    public Worker() {
+    }
+
+    // ham khoi tao day du thong tin cong nhan kem kiem tra hop le
+    public Worker(String id, String name, int age, double salary, String workLocation) {
+        setId(id); // goi setter de kiem tra va gan ma cong nhan
+        setName(name); // goi setter de kiem tra va gan ten
+        setAge(age); // goi setter de kiem tra va gan tuoi
+        setSalary(salary); // goi setter de kiem tra va gan luong
+        setWorkLocation(workLocation); // goi setter de kiem tra va gan dia diem
+    }
+
+    // lay ma cong nhan
+    public String getId() {
+        return id; // tra ve ma cong nhan
+    }
+
+    // gan ma cong nhan va chuan hoa thanh chu hoa
+    public void setId(String id) {
+        // Kiem tra id co rong hoac khong dung dinh dang (bat dau bang W/w theo sau la so)
+        if (id == null || !id.matches("[Ww]\\d+")) {
+            throw new IllegalArgumentException("Invalid ID. ID must start with 'W' or 'w' followed by numbers."); // nem loi neu sai dinh dang
+        }
+        this.id = id.toUpperCase(); // chuyen ma sang chu hoa va luu lai
+    }
+
+    // lay ten cong nhan
+    public String getName() {
+        return name; // tra ve ten cong nhan
+    }
+
+    // gan ten cong nhan
+    public void setName(String name) {
+        // Kiem tra ten co rong hoac chua ky tu khong phai chu cai va khoang trang
+        if (name == null || !name.matches("[A-Za-z\\s]+")) {
+            throw new IllegalArgumentException("Invalid Name. Name must contain only letters and spaces."); // nem loi neu ten khong hop le
+        }
+        this.name = name; // gan ten hop le
+    }
+
+    // lay tuoi cong nhan
+    public int getAge() {
+        return age; // tra ve tuoi cong nhan
+    }
+
+    // gan tuoi cong nhan (trong khoang 18 den 50)
+    public void setAge(int age) {
+        // Kiem tra tuoi co nam trong khoang [18, 50] khong
+        if (age < 18 || age > 50) {
+            throw new IllegalArgumentException("Invalid Age. Age must be between 18 and 50."); // nem loi neu tuoi ngoai pham vi
+        }
+        this.age = age; // gan tuoi hop le
+    }
+
+    // lay muc luong hien tai
+    public double getSalary() {
+        return salary; // tra ve muc luong
+    }
+
+    // gan muc luong hien tai (phai lon hon 0)
+    public void setSalary(double salary) {
+        // Kiem tra luong co lon hon 0 khong
+        if (salary <= 0) {
+            throw new IllegalArgumentException("Invalid Salary. Salary must be a positive number."); // nem loi neu luong <= 0
+        }
+        this.salary = salary; // gan luong hop le
+    }
+
+    // lay dia diem lam viec
+    public String getWorkLocation() {
+        return workLocation; // tra ve dia diem lam viec
+    }
+
+    // gan dia diem lam viec
+    public void setWorkLocation(String workLocation) {
+        // Kiem tra dia diem lam viec co rong hoac chua ky tu dac biet khong
+        if (workLocation == null || !workLocation.matches("[A-Za-z0-9\\s]+")) {
+            throw new IllegalArgumentException("Invalid Work Location. Work location must contain only letters, numbers, and spaces."); // nem loi neu khong hop le
+        }
+        this.workLocation = workLocation; // gan dia diem hop le
+    }
+
+    // dinh dang thong tin cong nhan thanh mot dong de hien thi
+    @Override
+    public String toString() {
+        return String.format("%7s%10s%10d%10.0f%15s\n", getId(), getName(),
+                getAge(), getSalary(), getWorkLocation()); // can cot cac thuoc tinh cua cong nhan
+    }
+
+    // nhap toan bo thong tin cong nhan tu ban phim
+    public void input() {
+        // Cac ham setter tu xu ly viec kiem tra du lieu nen input() chi can goi Validator va truyen vao setter
+        this.setId(Validator.getString("Enter id: ", "Invalid!", "[Ww]\\d+").toUpperCase()); // nhap va gan ma cong nhan
+        this.setName(Validator.getString("Enter Name: ", "Invalid!", "[A-Za-z\\s]+")); // nhap va gan ten cong nhan
+        this.setAge(Validator.getInt("Enter age: ", "age >= 18 and <=50 !", "Invalid!", 18, 50)); // nhap va gan tuoi tu 18-50
+        this.setSalary(Validator.getDouble("Enter Salary: ", "salary must be > 0", "Invalid!", 0, Double.MAX_VALUE)); // nhap va gan luong > 0
+        this.setWorkLocation(Validator.getString("Enter work location: ", "Invalid!", "[A-Za-z0-9\\s]+")); // nhap va gan dia diem lam viec
+    }
+    
+}
+
+// --- File: J1.S.P0056_ManagerWorker\src\utils\Validator.java ---
+package utils; // khai bao package chua lop tien ich
+
+import java.text.ParseException; // bat loi khi phan tich chuoi ngay thang khong hop le
+import java.text.SimpleDateFormat; // dung de dinh dang va phan tich ngay thang
+import java.util.Date; // dung de lam viec voi kieu du lieu ngay thang
+import java.util.Scanner; // dung de doc du lieu nhap tu ban phim
+
+
+// Lop tien ich kiem tra va doc du lieu hop le tu ban phim
+public class Validator {
+    private static final Scanner SCANNER = new Scanner(System.in); // doi tuong Scanner dung chung cho toan lop
+
+    // ham khoi tao private de ngan viec tao doi tuong tu ben ngoai
+    private Validator(){
+        
+    }
+
+    // yeu cau nguoi dung nhap so nguyen hop le trong khoang [min, max]
+    public static int getInt(String messageInfo,String messsageErrorOutOfRange,
+            String messageErrorNumber,int min,int max){
+        do { // lap cho den khi nhap duoc so nguyen hop le
+            try {
+                System.out.print(messageInfo); // in thong bao yeu cau nhap
+                int number = Integer.parseInt(SCANNER.nextLine()); // doc dong nhap va ep kieu sang int
+                if(number>=min&&number<=max){ // kiem tra gia tri co nam trong [min, max] khong
+                    return number; // tra ve so nguyen hop le
+                }else{
+                    System.out.println(messsageErrorOutOfRange); // bao loi neu nam ngoai pham vi
+                }
+            } catch (NumberFormatException e) { // bat loi neu nguoi dung khong nhap so nguyen
+                System.out.println(messageErrorNumber); // bao loi sai dinh dang so
+            }
+        } while (true); // tiep tuc lap neu chua hop le
+    }
+    
+    // yeu cau nguoi dung nhap so thuc hop le trong khoang [min, max]
+    public static double getDouble(String messageInfo,String messsageErrorOutOfRange,
+            String messageErrorNumber,double min,double max){
+        do { // lap cho den khi nhap duoc so thuc hop le
+            try {
+                System.out.print(messageInfo); // in thong bao yeu cau nhap
+                double number = Double.parseDouble(SCANNER.nextLine()); // doc dong nhap va ep kieu sang double
+                if(number>=min&&number<=max){ // kiem tra gia tri co nam trong [min, max] khong
+                    return number; // tra ve so thuc hop le
+                }else{
+                    System.out.println(messsageErrorOutOfRange); // bao loi neu nam ngoai pham vi
+                }
+            } catch (NumberFormatException e) { // bat loi neu nguoi dung khong nhap so thuc
+                System.out.println(messageErrorNumber); // bao loi sai dinh dang so
+            }
+        } while (true); // tiep tuc lap neu chua hop le
+    }
+    
+    // yeu cau nguoi dung nhap chuoi khop voi bieu thuc chinh quy REGEX
+    public static String getString(String messageInfo, String messageError, final String REGEX){
+        do { // lap cho den khi chuoi nhap khop voi REGEX
+            System.out.print(messageInfo); // in thong bao yeu cau nhap
+            String str = SCANNER.nextLine(); // doc chuoi nguoi dung nhap tu ban phim
+            if(str.matches(REGEX)){ // kiem tra chuoi co khop bieu thuc chinh quy khong
+                return str; // tra ve chuoi hop le
+            }
+            System.out.println(messageError); // thong bao loi khong khop dinh dang
+        } while (true); // tiep tuc lap neu chua hop le
+    }
+    
+    // yeu cau nguoi dung nhap ngay thang hop le theo dinh dang REGEX va trong khoang [min, max]
+    public static Date getDate(String messageInfo,String messsageErrorOutOfRange,
+            String messageErrorDate,final String REGEX,
+            Date min,Date max){
+        SimpleDateFormat dateFormat = new SimpleDateFormat(REGEX); // tao bo dinh dang ngay theo mau REGEX
+        dateFormat.setLenient(false); // bat buoc kiem tra ngay thang nghiem ngat (khong tu sua ngay sai)
+        do { // lap cho den khi nhap duoc ngay hop le
+            System.out.print(messageInfo); // in thong bao yeu cau nhap
+            try {
+                Date date = dateFormat.parse(SCANNER.nextLine()); // phan tich chuoi nhap thanh doi tuong Date
+                if(date.compareTo(min)>=0&&date.compareTo(max)<=0){ // kiem tra ngay co nam trong [min, max] khong
+                    return date; // tra ve ngay hop le
+                }
+                System.out.println(messsageErrorOutOfRange); // thong bao ngay nam ngoai khoang cho phep
+            } catch (ParseException e) { // bat loi neu chuoi khong dung dinh dang ngay
+                System.out.println(messageErrorDate); // thong bao loi sai dinh dang ngay
+            }
+        } while (true); // tiep tuc lap neu chua hop le
+    }
+    
+}
+
+
+// --- File: J1.S.P0056_ManagerWorker\src\view\WorkerView.java ---
+package view; // khai bao package chua lop giao dien
+
+import java.text.SimpleDateFormat; // dung de dinh dang ngay thang khi hien thi
+import java.util.List; // dung giao dien List cho danh sach truyen vao
+import model.SalaryHistory; // nhap lop SalaryHistory de hien thi lich su luong
+import model.Worker; // nhap lop Worker de nhap va hien thi thong tin cong nhan
+import utils.Validator; // nhap lop Validator de kiem tra du lieu nhap
+
+// Lop giao dien hien thi menu, ket qua va nhan du lieu nhap tu nguoi dung
+public class WorkerView {
+
+    // hien thi menu chuc nang va lay lua chon hop le (1-5)
+    public int showMenuAndGetChoice() {
+        return Validator.getInt("======== Worker Management =========\n" // tieu de menu
+                + "1.\tAdd Worker\n" // tuy chon 1: them cong nhan
+                + "2.\tUp salary\n" // tuy chon 2: tang luong
+                + "3.\tDown salary\n" // tuy chon 3: giam luong
+                + "4.\tDisplay Information salary\n" // tuy chon 4: xem lich su luong
+                + "5.\tExit\n" // tuy chon 5: thoat chuong trinh
+                + "Enter your choice: ", // loi nhac nhap lua chon
+                "Just 1 -> 5", "Invalid!", 1, 5); // chi nhan so nguyen tu 1 den 5
+    }
+
+    // tao va nhap thong tin cho mot cong nhan moi
+    public Worker inputWorker() {
+        Worker worker = new Worker(); // khoi tao doi tuong Worker rong
+        worker.input(); // goi ham nhap tung thong tin cho cong nhan
+        return worker; // tra ve doi tuong Worker vua nhap
+    }
+
+    // nhap ma cong nhan va chuan hoa sang chu hoa
+    public String inputWorkerId() {
+        return Validator.getString("Enter id: ", "Invalid!", "[Ww]\\d+").toUpperCase(); // nhap ma dang W/w + so roi chuyen chu hoa
+    }
+
+    // nhap so tien can tang hoac giam luong (> 0)
+    public double inputSalaryAmount() {
+        return Validator.getDouble("Enter Salary: ", "salary must be > 0", "Invalid!",
+                Double.MIN_VALUE, Double.MAX_VALUE); // kiem tra so tien phai lon hon 0
+    }
+
+    // hien thi bang lich su dieu chinh luong kem thong tin cong nhan
+    public void displayHistory(List<SalaryHistory> histories, List<Worker> workers) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy"); // tao bo dinh dang ngay dd/MM/yyyy
+        StringBuilder str = new StringBuilder(); // dung StringBuilder de noi chuoi hieu qua
+        str.append(String.format("%7s%10s%10s%10s%10s%15s\n", "Code", "Name", "Age", "Salary", "Status", "Date")); // them dong tieu de bang
+
+        for (SalaryHistory history : histories) { // duyet qua tung ban ghi lich su luong
+            Worker worker = findWorkerById(workers, history.getWorkerID()); // tim cong nhan tuong ung theo ma
+            if (worker != null) { // neu tim thay cong nhan thi ghep thong tin vao bang
+                str.append(String.format("%7s%10s%10d%10.0f%10s%15s\n",
+                        history.getWorkerID(), // ma cong nhan
+                        worker.getName(), // ten cong nhan
+                        worker.getAge(), // tuoi cong nhan
+                        history.getSalaryUpdate(), // muc luong sau cap nhat
+                        history.getStatus(), // trang thai UP/DOWN
+                        dateFormat.format(history.getDate()))); // ngay thay doi luong da dinh dang
+            }
+        }
+        System.out.println(str); // in toan bo bang lich su ra man hinh
+    }
+
+    // hien thi danh sach thong tin cac cong nhan
+    public void displayWorkers(List<Worker> workers) {
+        StringBuilder str = new StringBuilder(); // dung StringBuilder de ghep danh sach cong nhan
+        str.append(String.format("%7s%10s%10s%10s%15s\n", "Code", "Name", "Age", "Salary", "workLocation")); // them dong tieu de bang
+        for (Worker w : workers) { // duyet tung cong nhan trong danh sach
+            str.append(w); // noi chuoi toString() cua tung cong nhan
+        }
+        System.out.println(str); // in toan bo danh sach cong nhan ra man hinh
+    }
+
+    // in thong bao ra man hinh console
+    public void displayMessage(String message) {
+        System.out.println(message); // xuat chuoi thong bao ra console
+    }
+
+    // tim cong nhan theo ma trong danh sach (khong phan biet hoa thuong)
+    private Worker findWorkerById(List<Worker> workers, String id) {
+        for (Worker w : workers) { // duyet qua tung cong nhan
+            if (w.getId().equalsIgnoreCase(id)) { // kiem tra trung ma khong phan biet hoa thuong
+                return w; // tra ve cong nhan tim thay
+            }
+        }
+        return null; // tra ve null neu khong tim thay
+    }
+}
+
+================================================================================
+BAI LETTERCOUNT (lettercount)
+================================================================================
+
+// --- File: lettercount\LetterCount.java ---
+package lettercount; // Ten package cua bai
+
+import java.util.LinkedHashMap; // Map giu dung thu tu xuat hien lan dau
+import java.util.Map; // Kieu Map: luu cap (khoa = so lan)
+import java.util.StringTokenizer; // Dung StringTokenizer de cat chuoi thanh tung tu (de goi y)
+
+// Class dem so lan xuat hien cua tung tu va tung ky tu trong 1 chuoi
+public class LetterCount {
+
+    private static final String WORD_DELIMITERS = " \t\n\r\f.,!?;:@#$%^&*()-_=+[]{}<>/\\|\"'`~"; // Cac ky tu dung de cat tu: khoang trang, dau cau va ky tu dac biet
+
+    // Dem moi tu xuat hien bao nhieu lan
+    // Cach lam: StringTokenizer cat chuoi theo khoang trang va dau cau, doi tung tu ve chu thuong,
+    //           tu chua co trong Map thi ghi 1, co roi thi cong them 1
+    // Vi du: "Hi, hi ha" -> [hi, hi, ha] -> {hi=2, ha=1}
+    public Map<String, Integer> countWords(String content) {
+        StringTokenizer tokenizer = new StringTokenizer(content, WORD_DELIMITERS); // Cat chuoi thanh cac tu
+        Map<String, Integer> wordCount = new LinkedHashMap<>(); // Map luu cap tu = so lan
+        while (tokenizer.hasMoreTokens()) { // Con tu chua lay thi lay tiep
+            String word = tokenizer.nextToken().toLowerCase(); // Lay tu tiep theo, doi ve chu thuong de "Hi" va "hi" la 1
+            int count = wordCount.getOrDefault(word, 0); // So lan da dem cua tu nay, chua co thi la 0
+            wordCount.put(word, count + 1); // Cong them 1 lan roi luu lai
+        }
+        return wordCount; // Tra Map ket qua ra
+    }
+
+    // Dem moi ky tu xuat hien bao nhieu lan (khong tinh khoang trang)
+    // Cach lam: StringTokenizer cat chuoi theo khoang trang, doi tung tu ve chu thuong,
+    //           xet tung ky tu cua tu: chua co trong Map thi ghi 1, co roi thi cong them 1
+    // Vi du: "hi Ha" -> [hi, ha] -> h, i, h, a -> {h=2, i=1, a=1}
+    public Map<Character, Integer> countCharacters(String content) {
+        StringTokenizer tokenizer = new StringTokenizer(content); // Cat chuoi theo khoang trang nen khoang trang bi bo qua
+        Map<Character, Integer> characterCount = new LinkedHashMap<>(); // Map luu cap ky tu = so lan
+        while (tokenizer.hasMoreTokens()) { // Con tu chua lay thi lay tiep
+            String word = tokenizer.nextToken().toLowerCase(); // Lay tu tiep theo, doi ve chu thuong
+            for (int i = 0; i < word.length(); i++) { // Xet tung ky tu trong tu
+                char character = word.charAt(i); // Lay ky tu o vi tri i
+                int count = characterCount.getOrDefault(character, 0); // So lan da dem cua ky tu nay, chua co thi la 0
+                characterCount.put(character, count + 1); // Cong them 1 lan roi luu lai
+            }
+        }
+        return characterCount; // Tra Map ket qua ra
+    }
+}
+
+
+// --- File: lettercount\Main.java ---
+package lettercount; // Ten package cua bai
+
+// Bai J1.S.P0008 - Letter and character count
+// Nhap 1 chuoi, in so lan xuat hien cua tung tu va tung ky tu
+public class Main {
+
+    public static void main(String[] args) {
+        LetterCount letterCount = new LetterCount(); // Tao doi tuong de goi cac ham dem
+        String content = Validation.inputString("Enter your content:"); // Nhap chuoi
+        System.out.println(letterCount.countWords(content)); // In so lan cua tung tu, vi du {hello=1, world=1}
+        System.out.println(letterCount.countCharacters(content)); // In so lan cua tung ky tu, vi du {h=1, e=1, l=3, ...}
+    }
+}
+
+
+// --- File: lettercount\Validation.java ---
+package lettercount; // Ten package cua bai
+
+import java.util.Scanner; // Dung Scanner de doc ban phim
+
+// Class kiem tra du lieu nguoi dung nhap vao
+public class Validation {
+
+    private static final Scanner SCANNER = new Scanner(System.in); // Tao Scanner 1 lan, dung chung
+
+    // Nhap chuoi khong duoc de trong
+    // Vi du: "hello" -> "hello", "" hoac "   " -> bao rong, nhap lai
+    public static String inputString(String message) {
+        while (true) { // Lap cho den khi nhap dung
+            System.out.println(message); // In cau hoi
+            String input = SCANNER.nextLine().trim(); // Doc dong nguoi dung nhap, bo khoang trang thua
+            if (!input.isEmpty()) { // Co nhap noi dung
+                return input; // Tra chuoi ra
+            }
+            System.out.println("Input cannot be empty. Please enter again."); // Nguoi dung khong nhap gi
+        }
+    }
+}
+
+

@@ -1,0 +1,659 @@
+================================================================================
+BAI 65 - DATA FORMAT (J1.S.P0065_DataFormat)
+================================================================================
+
+// --- File: J1.S.P0065_DataFormat\src\controller\Controller.java ---
+package controller; // khai bao package chua lop dieu khien
+
+import java.util.HashMap; // dung de nhan ket qua thong ke phan tram
+import java.util.List; // dung de nhan danh sach sinh vien
+import model.MarkCalculator; // nhap lop xu ly nghiep vu tinh diem va phan loai
+import model.Student; // nhap lop Student
+import view.StudentView; // nhap lop giao dien hien thi va nhap lieu
+
+// Lop dieu khien luong xu ly giua Model (MarkCalculator) va View (StudentView)
+public class Controller {
+
+    private final MarkCalculator markCalculator; // doi tuong xu ly du lieu sinh vien
+    private final StudentView view; // doi tuong giao dien nhap/xuat
+
+    // khoi tao Controller voi MarkCalculator va StudentView
+    public Controller() {
+        this.markCalculator = new MarkCalculator();
+        this.view = new StudentView();
+    }
+
+    // thuc thi toan bo quy trinh: nhap sinh vien, phan loai va hien thi ket qua
+    public void execute() {
+        createStudents();
+        classifyAndDisplay();
+    }
+
+    // lap nhap thong tin cac sinh vien cho den khi nguoi dung chon dung
+    public void createStudents() {
+        do {
+            Student s = view.inputStudent(); // nhan thong tin sinh vien tu giao dien
+            markCalculator.add(s.getName(), s.getClassName(), s.getMaths(), s.getChemistry(), s.getPhysics()); // them vao danh sach
+        } while (view.askContinue()); // hoi nguoi dung co nhap tiep khong
+    }
+
+    // phan loai sinh vien, hien thi danh sach va thong ke phan tram theo loai
+    public void classifyAndDisplay() {
+        markCalculator.classifyStudents(); // thuc hien phan loai A, B, C, D
+        List<Student> students = markCalculator.getStudents(); // lay danh sach sinh vien da phan loai
+        view.displayStudents(students); // hien thi thong tin tung sinh vien
+
+        try {
+            HashMap<String, Double> stats = markCalculator.getPercentTypeStudent(); // tinh phan tram tung loai
+            view.displayClassification(stats); // hien thi bang thong ke phan tram
+        } catch (Exception ex) {
+            view.displayMessage(ex.getMessage()); // hien thi thong bao loi neu co
+        }
+    }
+}
+
+
+// --- File: J1.S.P0065_DataFormat\src\main\Main.java ---
+package main; // khai bao package chua lop chinh
+
+import controller.Controller; // nhap lop Controller de dieu khien chuong trinh
+
+// Lop chinh khoi chay chuong trinh quan ly va phan loai diem sinh vien
+public class Main {
+
+    // diem bat dau cua ung dung
+    public static void main(String[] args) {
+        Controller controller = new Controller(); // khoi tao bo dieu khien
+        controller.execute(); // thuc thi luong nhap sinh vien, phan loai va hien thi ket qua
+    }
+}
+
+
+// --- File: J1.S.P0065_DataFormat\src\model\MarkCalculator.java ---
+package model; // khai bao package chua cac lop mo hinh va xu ly nghiep vu
+
+import java.util.ArrayList; // dung de luu danh sach sinh vien
+import java.util.HashMap; // dung de luu thong ke phan tram theo tung loai
+import java.util.List; // dung giao dien List cho danh sach
+
+// Lop xu ly nghiep vu quan ly danh sach, phan loai va thong ke phan tram sinh vien
+public class MarkCalculator {
+
+    private final List<Student> students; // danh sach luu tru sinh vien
+
+    // khoi tao danh sach sinh vien rong
+    public MarkCalculator() {
+        this.students = new ArrayList<>();
+    }
+
+    // tra ve ban sao danh sach sinh vien de tranh sua truc tiep tu ben ngoai
+    public List<Student> getStudents() {
+        return new ArrayList<>(students);
+    }
+
+    // them mot sinh vien moi vao danh sach
+    public boolean add(String name, String classes, double maths, double chemistry, double physics) {
+        Student newStudent = new Student(name, classes, maths, chemistry, physics);
+        return students.add(newStudent);
+    }
+
+    // phan loai hoc luc cho tung sinh vien dua tren diem trung binh
+    public void classifyStudents() {
+        for (Student student : students) {
+            double avg = student.getAverage(); // lay diem trung binh cua sinh vien
+            if (avg > 7.5) {
+                student.setType("A"); // loai A neu diem TB > 7.5
+            } else if (avg >= 6) {
+                student.setType("B"); // loai B neu 6 <= diem TB <= 7.5
+            } else if (avg >= 4) {
+                student.setType("C"); // loai C neu 4 <= diem TB < 6
+            } else {
+                student.setType("D"); // loai D neu diem TB < 4
+            }
+        }
+    }
+
+    // tinh phan tram so luong sinh vien theo tung loai A, B, C, D
+    public HashMap<String, Double> getPercentTypeStudent() throws Exception {
+        if (students.isEmpty()) {
+            throw new Exception("List student is empty!"); // bao loi neu danh sach rong
+        }
+        HashMap<String, Double> typeStatistics = new HashMap<>(); // bang luu ket qua phan tram
+        int total = students.size(); // tong so sinh vien
+        int countA = 0, countB = 0, countC = 0, countD = 0; // bien dem so luong tung loai
+
+        try {
+            // dem so luong sinh vien thuoc moi loai
+            for (Student student : students) {
+                switch (student.getType()) {
+                    case "A":
+                        countA++;
+                        break;
+                    case "B":
+                        countB++;
+                        break;
+                    case "C":
+                        countC++;
+                        break;
+                    case "D":
+                        countD++;
+                        break;
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception("You must classify Students before caculate type Statistics"); // bao loi neu chua phan loai
+        }
+
+        // tinh phan tram cho tung loai sinh vien
+        typeStatistics.put("A", (countA * 100.0) / total);
+        typeStatistics.put("B", (countB * 100.0) / total);
+        typeStatistics.put("C", (countC * 100.0) / total);
+        typeStatistics.put("D", (countD * 100.0) / total);
+        return typeStatistics;
+    }
+}
+
+
+// --- File: J1.S.P0065_DataFormat\src\model\Student.java ---
+package model; // khai bao package chua cac lop mo hinh du lieu
+
+// Lop mo ta thong tin va diem so cua mot sinh vien
+public class Student {
+
+    private String name; // ten sinh vien
+    private String className; // ten lop hoc
+    private double maths; // diem mon Toan
+    private double chemistry; // diem mon Hoa
+    private double physics; // diem mon Ly
+    private double average; // diem trung binh 3 mon
+    private String type; // xep loai hoc luc (A, B, C, D)
+
+    // ham khoi tao day du thong tin va tu dong tinh diem trung binh
+    public Student(String name, String className, double maths, double chemistry, double physics) {
+        this.name = name;
+        this.className = className;
+        this.maths = maths;
+        this.chemistry = chemistry;
+        this.physics = physics;
+        this.average = (maths + chemistry + physics) / 3; // tinh diem trung binh 3 mon
+    }
+
+    // lay ten sinh vien
+    public String getName() {
+        return name;
+    }
+
+    // gan ten sinh vien
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    // lay ten lop
+    public String getClassName() {
+        return className;
+    }
+
+    // gan ten lop
+    public void setClassName(String className) {
+        this.className = className;
+    }
+
+    // lay diem Toan
+    public double getMaths() {
+        return maths;
+    }
+
+    // lay diem Hoa
+    public double getChemistry() {
+        return chemistry;
+    }
+
+    // lay diem Ly
+    public double getPhysics() {
+        return physics;
+    }
+
+    // lay diem trung binh
+    public double getAverage() {
+        return average;
+    }
+
+    // lay xep loai hoc luc
+    public String getType() {
+        return type;
+    }
+
+    // gan xep loai hoc luc
+    public void setType(String type) {
+        this.type = type;
+    }
+}
+
+
+// --- File: J1.S.P0065_DataFormat\src\utils\Validator.java ---
+package utils;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Scanner;
+
+
+// Lop tien ich kiem tra va doc du lieu hop le tu ban phim
+public class Validator {
+
+    private static final Scanner SCANNER = new Scanner(System.in); // doi tuong Scanner dung chung
+
+    // ham khoi tao private de ngan viec tao doi tuong tu ben ngoai
+    private Validator() {
+
+    }
+
+    // yeu cau nguoi dung nhap so nguyen hop le trong khoang [min, max]
+    public static int getInt(String messageInfo, String messsageErrorOutOfRange1, String messsageErrorOutOfRange2,
+            String messageErrorNumber, int min, int max) {
+        do {
+            try {
+                System.out.print(messageInfo);
+                int number = Integer.parseInt(SCANNER.nextLine()); // ep kieu chuoi nhap sang so nguyen
+                if (number >= min && number <= max) {
+                    return number; // tra ve so hop le
+                } else if (number > max) {
+                    System.out.println(messsageErrorOutOfRange1); // thong bao loi vuot qua max
+                } else {
+                    System.out.println(messsageErrorOutOfRange2); // thong bao loi nho hon min
+                }
+            } catch (NumberFormatException e) {
+                System.out.println(messageErrorNumber); // thong bao loi sai dinh dang so
+            }
+        } while (true);
+    }
+
+    // yeu cau nguoi dung nhap so thuc hop le trong khoang [min, max]
+    public static double getDouble(String messageInfo, String messsageErrorOutOfRange1,String messsageErrorOutOfRange2,
+            String messageErrorNumber, double min, double max) {
+        do {
+            try {
+                System.out.print(messageInfo);
+                double number = Double.parseDouble(SCANNER.nextLine()); // ep kieu chuoi nhap sang so thuc
+                if (number >= min && number <= max) {
+                    return number; // tra ve so hop le
+                } else if (number > max) {
+                    System.out.println(messsageErrorOutOfRange1); // thong bao loi vuot qua max
+                } else {
+                    System.out.println(messsageErrorOutOfRange2); // thong bao loi nho hon min
+                }
+            } catch (NumberFormatException e) {
+                System.out.println(messageErrorNumber); // thong bao loi sai dinh dang so
+            }
+        } while (true);
+    }
+
+    // yeu cau nguoi dung nhap chuoi khop voi bieu thuc chinh quy REGEX
+    public static String getString(String messageInfo, String messageError, final String REGEX) {
+        do {
+            System.out.print(messageInfo);
+            String str = SCANNER.nextLine();
+            if (str.matches(REGEX)) {
+                return str; // tra ve chuoi hop le
+            }
+            System.out.println(messageError); // thong bao loi khong khop dinh dang
+        } while (true);
+    }
+
+    // yeu cau nguoi dung nhap ngay thang hop le theo dinh dang REGEX va trong khoang [min, max]
+    public static Date getDate(String messageInfo, String messsageErrorOutOfRange,
+            String messageErrorDate, final String REGEX,
+            Date min, Date max) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat(REGEX);
+        dateFormat.setLenient(false); // kiem tra ngay thang nghiem ngat
+        do {
+            System.out.print(messageInfo);
+            try {
+                Date date = dateFormat.parse(SCANNER.nextLine()); // phan tich chuoi thanh doi tuong Date
+                if (date.compareTo(min) >= 0 && date.compareTo(max) <= 0) {
+                    return date; // tra ve ngay hop le
+                }
+                System.out.println(messsageErrorOutOfRange); // thong bao ngay ngoai khoang cho phep
+            } catch (ParseException e) {
+                System.out.println(messageErrorDate); // thong bao loi sai dinh dang ngay
+            }
+        } while (true);
+    }
+
+}
+
+
+// --- File: J1.S.P0065_DataFormat\src\view\StudentView.java ---
+package view; // khai bao package chua lop giao dien
+
+import java.util.HashMap; // dung de nhan bang thong ke phan tram
+import java.util.List; // dung de nhan danh sach sinh vien
+import model.Student; // nhap lop Student de hien thi thong tin
+import utils.Validator; // nhap lop Validator de kiem tra du lieu nhap
+
+// Lop giao dien chiu trach nhiem nhap du lieu va hien thi ket qua ra man hinh
+public class StudentView {
+
+    // nhap thong tin va diem so cua mot sinh vien moi
+    public Student inputStudent() {
+        String name = Validator.getString("Name: ", "Invalid name!", "^[A-Za-z0-9\\s]+$"); // nhap ten sinh vien
+        String className = Validator.getString("Classes: ", "Invalid class name!", "^[A-Za-z0-9]+$"); // nhap ten lop
+        double maths = Validator.getDouble("Maths: ", "Maths is less than equal ten",
+                "Maths is greater than equal zero", "Maths is digit", 0, 10); // nhap diem Toan [0..10]
+        double chemistry = Validator.getDouble("Chemistry: ", "Chemistry is less than equal ten",
+                "Chemistry is greater than equal zero", "Chemistry is digit", 0, 10); // nhap diem Hoa [0..10]
+        double physics = Validator.getDouble("Physics: ", "Physics is less than equal ten",
+                "Physics is greater than equal zero", "Physics is digit", 0, 10); // nhap diem Ly [0..10]
+        return new Student(name, className, maths, chemistry, physics);
+    }
+
+    // hoi nguoi dung co muon tiep tuc nhap them sinh vien hay khong (Y/N)
+    public boolean askContinue() {
+        String choose = Validator.getString("Do you want to enter more student information?(Y/N): ",
+                "Just be Y or N", "[YNyn]");
+        return choose.equalsIgnoreCase("Y"); // tra ve true neu nguoi dung chon Y
+    }
+
+    // hien thi thong tin chi tiet cua danh sach sinh vien
+    public void displayStudents(List<Student> students) {
+        int count = 0; // bien dem so thu tu sinh vien
+        for (Student student : students) {
+            System.out.println("------ Student" + (++count) + " Info ------");
+            System.out.println("Name: " + student.getName());
+            System.out.println("Class: " + student.getClassName());
+            System.out.printf("AVG: %.1f\n", student.getAverage()); // in diem trung binh lam tron 1 chu so thap phan
+            System.out.println("Type: " + student.getType());
+        }
+    }
+
+    // hien thi thong ke phan tram tung loai hoc luc
+    public void displayClassification(HashMap<String, Double> stats) {
+        System.out.println("--------Classification Info -----");
+        for (String key : stats.keySet()) {
+            System.out.println(key + ": " + String.format("%.1f", stats.get(key)) + "%"); // in phan tram tung loai
+        }
+    }
+
+    // in thong bao ra man hinh console
+    public void displayMessage(String message) {
+        System.out.println(message);
+    }
+}
+
+
+================================================================================
+BAI MERGE SORT (mergeSort)
+================================================================================
+
+// --- File: mergeSort\src\Main.java ---
+import java.util.Random; // dung de tao so ngau nhien
+import java.util.Scanner; // dung de doc du lieu nhap tu nguoi dung qua console
+
+// Lop chinh thuc hien tao, hien thi va sap xep mang bang Merge Sort
+public class Main {
+
+    // diem bat dau cua ung dung
+    public static void main(String[] args) {
+        // lay kich thuoc mang hop le (so nguyen duong) tu nguoi dung
+        int size = getInt("Enter number of array:",
+                "Error range(number>0)", "Invalid!", 1, Integer.MAX_VALUE);
+
+        int[] array = generateRandomArray(size); // tao mang so nguyen ngau nhien
+
+        // hien thi mang truoc khi sap xep
+        System.out.print("Unsorted array:");
+        display(array);
+
+        // sap xep mang theo thu tu tang dan bang thuat toan Merge Sort
+        int[] sortedArray = sortArray(array);
+
+        // hien thi mang sau khi sap xep
+        System.out.print("Sorted array:");
+        display(sortedArray);
+    }
+
+    // tao mot mang cac so nguyen ngau nhien nam trong pham vi do dai cua mang
+    public static int[] generateRandomArray(int size) {
+        int[] array = new int[size]; // cap phat mang voi kich thuoc duoc chi dinh
+        Random randomObj = new Random(); // bo tao so ngau nhien
+
+        // dien vao moi phan tu mot so nguyen ngau nhien tu 0 den size - 1
+        for (int i = 0; i < array.length; i++) {
+            array[i] = randomObj.nextInt(array.length);
+        }
+
+        return array; // tra ve mang da dien du lieu
+    }
+
+    // hien thi tat ca cac phan tu cua mang duoi dang trong dau ngoac vuong
+    public static void display(int[] array) {
+        String string = " ["; // dau ngoac vuong mo dau cho chuoi dau ra da dinh dang
+
+        // noi tung phan tu voi dau phay ngan cach
+        for (int i = 0; i < array.length; i++) {
+            string += array[i];
+
+            if (i < array.length - 1) {
+                string += ", "; // dau phay ngan cach giua cac phan tu
+            } else {
+                string += "]"; // dau ngoac vuong dong sau phan tu cuoi cung
+            }
+        }
+
+        System.out.println(string); // in chuoi mang da dinh dang
+    }
+
+    // tra ve mang moi da sap xep bang Merge Sort, giu nguyen mang goc
+    public static int[] sortArray(int[] array) {
+        int[] sortedArray = array.clone(); // nhan ban ra mang moi de sap xep
+        mergeSort(sortedArray, 0, sortedArray.length - 1);
+        return sortedArray; // tra ve mang moi da sap xep
+    }
+
+    // ham de quy chia doi mang thanh cac mang con va sap xep bang Merge Sort
+    public static void mergeSort(int[] array, int left, int right) {
+        if (left < right) {
+            int mid = left + (right - left) / 2; // tim chi so o giua
+
+            mergeSort(array, left, mid); // sap xep nua ben trai
+            mergeSort(array, mid + 1, right); // sap xep nua ben phai
+
+            merge(array, left, mid, right); // tron hai nua da sap xep lai voi nhau
+        }
+    }
+
+    // ham tron hai mang con da sap xep: array[left..mid] va array[mid+1..right]
+    private static void merge(int[] array, int left, int mid, int right) {
+        // tao hai mang tam de luu du lieu cua hai nua
+        int[] leftArray = new int[mid - left + 1];
+        int[] rightArray = new int[right - mid];
+
+        // sao chep du lieu tu mang chinh vao hai mang tam
+        for (int i = 0; i < leftArray.length; i++) {
+            leftArray[i] = array[left + i];
+        }
+        for (int j = 0; j < rightArray.length; j++) {
+            rightArray[j] = array[mid + 1 + j];
+        }
+
+        int i = 0, j = 0, k = left; // chi so duyet leftArray, rightArray va mang chinh
+
+        // so sanh tung phan tu cua hai mang tam va dua phan tu nho hon vao mang chinh
+        while (i < leftArray.length && j < rightArray.length) {
+            if (leftArray[i] <= rightArray[j]) {
+                array[k++] = leftArray[i++];
+            } else {
+                array[k++] = rightArray[j++];
+            }
+        }
+
+        // sao chep cac phan tu con sot lai cua leftArray (neu co)
+        while (i < leftArray.length) {
+            array[k++] = leftArray[i++];
+        }
+
+        // sao chep cac phan tu con sot lai cua rightArray (neu co)
+        while (j < rightArray.length) {
+            array[k++] = rightArray[j++];
+        }
+    }
+
+    // yeu cau nguoi dung nhap cho den khi nhan duoc mot so nguyen hop le trong khoang [min, max]
+    public static int getInt(
+            String messageInfo,
+            String messageErrorOutOfRange,
+            String messageErrorInvalidNumber,
+            int min, int max) {
+        Scanner scanner = new Scanner(System.in); // doi tuong Scanner de doc du lieu nhap tu console
+
+        // lap cho den khi nhan duoc du lieu nhap hop le
+        do {
+            try {
+                System.out.println(messageInfo); // hien thi thong bao yeu cau nhap
+                int number = Integer.parseInt(scanner.nextLine()); // chuyen doi du lieu nhap cua nguoi dung sang so nguyen
+
+                // kiem tra xem so co nam trong pham vi cho phep khong
+                if (number >= min && number <= max) {
+                    return number; // tra ve so nguyen hop le
+                }
+                System.out.println(messageErrorOutOfRange); // thong bao loi ngoai pham vi
+            } catch (NumberFormatException e) {
+                System.out.println(messageErrorInvalidNumber); // thong bao loi dinh dang so khong hop le
+            }
+        } while (true);
+    }
+}
+
+
+================================================================================
+BAI QUICK SORT (QuickSort)
+================================================================================
+
+// --- File: QuickSort\src\Main.java ---
+import java.util.Random; // dung de tao so ngau nhien
+import java.util.Scanner; // dung de doc du lieu nhap tu nguoi dung qua console
+
+// Lop chinh thuc hien tao, hien thi va sap xep mang bang Quick Sort
+public class Main {
+
+    // diem bat dau cua ung dung
+    public static void main(String[] args) {
+        // lay kich thuoc mang hop le (so nguyen duong) tu nguoi dung
+        int size = getInt("Enter number of array:",
+                "Error range(number>0)", "Invalid!", 1, Integer.MAX_VALUE);
+
+        int[] array = generateRandomArray(size); // tao mang so nguyen ngau nhien
+
+        // hien thi mang truoc khi sap xep
+        System.out.print("Unsorted array:");
+        display(array);
+
+        // sap xep mang theo thu tu tang dan bang thuat toan Quick Sort
+        int[] sortedArray = sortArray(array);
+
+        // hien thi mang sau khi sap xep
+        System.out.print("Sorted array:");
+        display(sortedArray);
+    }
+
+    // tao mot mang cac so nguyen ngau nhien nam trong pham vi do dai cua mang
+    public static int[] generateRandomArray(int size) {
+        int[] array = new int[size]; // cap phat mang voi kich thuoc duoc chi dinh
+        Random randomObj = new Random(); // bo tao so ngau nhien
+
+        // dien vao moi phan tu mot so nguyen ngau nhien tu 0 den size - 1
+        for (int i = 0; i < array.length; i++) {
+            array[i] = randomObj.nextInt(array.length);
+        }
+
+        return array; // tra ve mang da dien du lieu
+    }
+
+    // hien thi tat ca cac phan tu cua mang duoi dang trong dau ngoac vuong
+    public static void display(int[] array) {
+        String string = " ["; // dau ngoac vuong mo dau cho chuoi dau ra da dinh dang
+
+        // noi tung phan tu voi dau phay ngan cach
+        for (int i = 0; i < array.length; i++) {
+            string += array[i];
+
+            if (i < array.length - 1) {
+                string += ", "; // dau phay ngan cach giua cac phan tu
+            } else {
+                string += "]"; // dau ngoac vuong dong sau phan tu cuoi cung
+            }
+        }
+
+        System.out.println(string); // in chuoi mang da dinh dang
+    }
+
+    // tra ve mang moi da sap xep bang Quick Sort, giu nguyen mang goc
+    public static int[] sortArray(int[] array) {
+        int[] sortedArray = array.clone(); // nhan ban ra mang moi de sap xep
+        quickSort(sortedArray, 0, sortedArray.length - 1);
+        return sortedArray; // tra ve mang moi da sap xep
+    }
+
+    // ham de quy phan hoach va sap xep tung phan cua mang
+    public static void quickSort(int[] array, int left, int right) {
+        if (left < right) {
+            // tim vi tri chinh xac cua chot (pivot) sau khi phan hoach
+            int pivotIndex = partition(array, left, right);
+
+            // de quy sap xep cac phan tu ben trai va ben phai cua chot
+            quickSort(array, left, pivotIndex - 1);
+            quickSort(array, pivotIndex + 1, right);
+        }
+    }
+
+    // ham phan hoach: chon phan tu cuoi lam chot, dua so nho hon sang trai, lon hon sang phai
+    private static int partition(int[] array, int left, int right) {
+        int pivot = array[right]; // chon phan tu cuoi cung lam chot (pivot)
+        int i = left - 1; // chi so cua vung chua cac phan tu nho hon chot
+
+        for (int j = left; j < right; j++) {
+            // neu phan tu hien tai nho hon hoac bang chot thi hoan doi vao vung ben trai
+            if (array[j] <= pivot) {
+                swap(array, ++i, j);
+            }
+        }
+
+        swap(array, i + 1, right); // dua chot (pivot) ve dung vi tri giua hai vung
+        return i + 1; // tra ve chi so moi cua chot
+    }
+
+    // hoan doi hai phan tu tai vi tri i va j trong mang
+    private static void swap(int[] array, int i, int j) {
+        int temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
+    }
+
+    // yeu cau nguoi dung nhap cho den khi nhan duoc mot so nguyen hop le trong khoang [min, max]
+    public static int getInt(
+            String messageInfo,
+            String messageErrorOutOfRange,
+            String messageErrorInvalidNumber,
+            int min, int max) {
+        Scanner scanner = new Scanner(System.in); // doi tuong Scanner de doc du lieu nhap tu console
+
+        // lap cho den khi nhan duoc du lieu nhap hop le
+        do {
+            try {
+                System.out.println(messageInfo); // hien thi thong bao yeu cau nhap
+                int number = Integer.parseInt(scanner.nextLine()); // chuyen doi du lieu nhap cua nguoi dung sang so nguyen
+
+                // kiem tra xem so co nam trong pham vi cho phep khong
+                if (number >= min && number <= max) {
+                    return number; // tra ve so nguyen hop le
+                }
+                System.out.println(messageErrorOutOfRange); // thong bao loi ngoai pham vi
+            } catch (NumberFormatException e) {
+                System.out.println(messageErrorInvalidNumber); // thong bao loi dinh dang so khong hop le
+            }
+        } while (true);
+    }
+}
+
+

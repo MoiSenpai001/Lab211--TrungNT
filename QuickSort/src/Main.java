@@ -89,23 +89,24 @@ public class Main {
     private static int partition(int[] array, int left, int right) {
         int pivot = array[right]; // chọn phần tử cuối cùng làm chốt (pivot)
         int i = left - 1; // chỉ số của vùng chứa các phần tử nhỏ hơn chốt
+        int temp; // biến tạm dùng để hoán đổi hai phần tử
 
         for (int j = left; j < right; j++) {
             // nếu phần tử hiện tại nhỏ hơn hoặc bằng chốt thì hoán đổi vào vùng bên trái
             if (array[j] <= pivot) {
-                swap(array, ++i, j);
+                i++;
+                temp = array[i];
+                array[i] = array[j];
+                array[j] = temp;
             }
         }
 
-        swap(array, i + 1, right); // đưa chốt (pivot) về đúng vị trí giữa hai vùng
-        return i + 1; // trả về chỉ số mới của chốt
-    }
+        // đưa chốt (pivot) về đúng vị trí giữa hai vùng
+        temp = array[i + 1];
+        array[i + 1] = array[right];
+        array[right] = temp;
 
-    // hoán đổi hai phần tử tại vị trí i và j trong mảng
-    private static void swap(int[] array, int i, int j) {
-        int temp = array[i];
-        array[i] = array[j];
-        array[j] = temp;
+        return i + 1; // trả về chỉ số mới của chốt
     }
 
     // yêu cầu người dùng nhập cho đến khi nhận được một số nguyên hợp lệ trong khoảng [min, max]
