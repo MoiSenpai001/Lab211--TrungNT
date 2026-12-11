@@ -8,6 +8,6 @@ public class Main {
     // điểm bắt đầu của ứng dụng
     public static void main(String[] args) {
         Controller controller = new Controller(); // khởi tạo bộ điều khiển
-        controller.run(); // chạy luồng nhập sinh viên, phân loại và hiển thị kết quả
+        controller.execute(); // thực thi luồng nhập sinh viên, phân loại và hiển thị kết quả
     }
 }

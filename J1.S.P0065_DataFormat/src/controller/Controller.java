@@ -18,8 +18,8 @@ public class Controller {
         this.view = new StudentView();
     }
 
-    // chạy toàn bộ quy trình: nhập sinh viên, phân loại và hiển thị kết quả
-    public void run() {
+    // thực thi toàn bộ quy trình: nhập sinh viên, phân loại và hiển thị kết quả
+    public void execute() {
         createStudents();
         classifyAndDisplay();
     }
